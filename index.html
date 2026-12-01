@@ -235,6 +235,26 @@ a{color:inherit}
 .wk-note{margin-top:9px;font-size:10px;color:var(--sub);line-height:1.55;background:#f7f7f2;border-radius:10px;padding:8px 10px;letter-spacing:-.02em}
 .wk-note b{color:var(--ink);font-weight:800}
 
+/* live arrivals */
+.lv-head{display:flex;align-items:baseline;gap:6px;flex-wrap:wrap;margin:0 0 5px}
+.lv-head b{font-size:12.5px;font-weight:800;letter-spacing:-.035em}
+.lv-head span{font-size:9px;color:var(--faint);font-weight:600}
+.lv-row{display:flex;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line2)}
+.lv-row:first-child{border-top:0;padding-top:2px}
+.lv-main{flex:1;min-width:0}
+.lv-title{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;letter-spacing:-.025em}
+.lv-sub{font-size:9.5px;color:var(--sub);margin-top:2px;letter-spacing:-.02em;line-height:1.5}
+.lv-eta{flex:0 0 auto;text-align:right}
+.lv-eta b{display:block;font-size:15px;font-weight:800;letter-spacing:-.05em;color:#1f7a52;font-variant-numeric:tabular-nums;line-height:1.05}
+.lv-eta span{display:block;font-size:8.5px;color:var(--faint);font-weight:700;margin-top:2px}
+.lv-eta.soon b{color:#c2451f}
+.lv-rail{margin-top:10px;display:flex;align-items:center;gap:10px;background:linear-gradient(135deg,#f1f0fb,#e8e7f8);border:1px solid #dedcf4;border-radius:13px;padding:10px 12px}
+.lv-rail .lv-r1{font-size:11px;font-weight:800;color:#403c63;letter-spacing:-.025em}
+.lv-rail .lv-r1 span{display:block;font-size:9px;color:#6b6790;font-weight:600;margin-top:2px;letter-spacing:-.02em}
+.lv-rail .lv-r2{margin-left:auto;flex:0 0 auto;text-align:right}
+.lv-rail .lv-r2 b{display:block;font-size:14px;font-weight:800;color:#5a54b8;letter-spacing:-.045em;line-height:1.1}
+.lv-rail .lv-r2 span{display:block;font-size:8.5px;color:#6b6790;font-weight:700;margin-top:2px}
+
 /* bus */
 .stop{background:#f7f7f2;border:1px solid var(--line2);border-radius:13px;padding:10px;margin-bottom:8px}
 .stop-label{font-size:8.5px;font-weight:800;color:var(--faint);letter-spacing:.02em}
@@ -412,7 +432,7 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
   <header class="top">
     <div class="mark avatar" aria-hidden="true"></div>
     <div class="brand">povkr Office</div>
-    <div class="live"><i aria-hidden="true"></i><span id="liveDate">LIVE · 11.30</span></div>
+    <div class="live"><i aria-hidden="true"></i><span id="liveDate">LIVE · 12.01</span></div>
   </header>
 
   <main>
@@ -449,6 +469,7 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
           <div class="c-head"><span class="em">🚌</span><span class="tt">청라 → 마곡나루</span><span class="c-chip">3노선</span></div>
           <div class="c-body">
             <div class="big">39분<small>공항철도</small></div>
+            <div class="c-line"><span class="k">도착</span><span id="homeBusLive"><b>44번 약 7분</b> · 8801 약 24분</span></div>
             <div class="c-line"><span class="k">버스</span><span><b>44 · 8801 · 인천e음85</b></span></div>
             <div class="c-line"><span class="k">정류장</span><span>89574 · 89524</span></div>
           </div>
@@ -478,7 +499,7 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
       </div>
 
       <p class="home-note">카드를 누르면 상세 화면으로 이동해요 · 인터넷 없이도 열리는 단일 HTML<br>
-        날씨·대기질 11/30 22:44 조회값 · 버스는 기점 출발 기준</p>
+        날씨·대기질 11/30 22:44 · 도착정보 12/1 09:10 조회값 · 버스는 기점 출발 기준</p>
     </section>
 
     <!-- ================= COMMUTE ================= -->
@@ -490,6 +511,21 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
         </div>
         <span class="pill">12/1 화 오전</span>
       </div>
+
+      <article class="pcard" id="focus-live">
+        <div class="pc-head"><h3>🛰️ 실시간 도착</h3><span class="chip-plain" id="liveChip">12/1 09:10</span></div>
+        <div class="lv-head"><b>청라국제도시역푸르지오시티</b><span>청라국제도시역 방면 · TAGO</span></div>
+        <div id="liveBusRows"></div>
+        <div class="lv-rail">
+          <div><div class="lv-r1">🚇 공항철도 · 청라국제도시역<span id="liveRailLine">서울행 · 마곡나루 방면 · 일반열차</span></div></div>
+          <div class="lv-r2"><b id="liveRailStatus">2번째 전역</b><span id="liveRailWhere">운서 지남 · 09:07</span></div>
+        </div>
+        <p class="note" id="liveNote">12/1 09:10 기준 도착 정보예요. 버스는 TAGO, 열차는 서울 열린데이터광장 값이에요.</p>
+        <div class="links">
+          <a class="link-btn" href="https://place.map.kakao.com/24907984" target="_blank" rel="noopener"><span>카카오맵 실시간 보기<small>공항철도 · 청라국제도시역</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
+          <a class="link-btn" href="https://map.kakao.com/link/map/%EC%B2%AD%EB%9D%BC%EA%B5%AD%EC%A0%9C%EB%8F%84%EC%8B%9C%EC%97%AD%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4%EC%8B%9C%ED%8B%B0%2089524%20%EC%A0%95%EB%A5%98%EC%9E%A5,37.551779,126.617919" target="_blank" rel="noopener"><span>카카오맵 실시간 보기<small>버스 · 푸르지오시티 89524</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
+        </div>
+      </article>
 
       <article class="pcard" id="focus-weather">
         <div class="pc-head"><h3>🌤️ 마곡나루역 날씨</h3><span class="chip-plain" id="wNowChip">11/30 22:44</span></div>
@@ -542,7 +578,7 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
         <p class="note" style="margin-top:7px">운행 여부는 <b>기점 출발 시각 기준</b>이라 정류장 도착 시각은 조금 달라요.</p>
         <div class="links">
           <a class="link-btn" href="https://bus.incheon.go.kr" target="_blank" rel="noopener"><span>인천버스정보<small>실시간 도착</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
-          <a class="link-btn" href="https://map.kakao.com/?q=%EC%B2%AD%EB%9D%BC%EA%B5%AD%EC%A0%9C%EB%8F%84%EC%8B%9C%EC%97%AD%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4%EC%8B%9C%ED%8B%B0" target="_blank" rel="noopener"><span>카카오맵<small>정류장 위치</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
+          <a class="link-btn" href="https://map.kakao.com/link/map/%EC%B2%AD%EB%9D%BC%EA%B5%AD%EC%A0%9C%EB%8F%84%EC%8B%9C%EC%97%AD%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4%EC%8B%9C%ED%8B%B0%2089524%20%EC%A0%95%EB%A5%98%EC%9E%A5,37.551779,126.617919" target="_blank" rel="noopener"><span>카카오맵<small>정류장 위치 푸르지오시티 89524</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
         </div>
       </article>
 
@@ -557,7 +593,8 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
         </div>
       </article>
 
-      <p class="src">날씨·대기질 2026-11-30 22:44 조회값 · 버스 시각 기점 출발 기준<br>
+      <p class="src">날씨·대기질 2026-11-30 22:44 조회값 · 버스·공항철도 도착 2026-12-01 09:07~09:10 조회값<br>
+        출처: TAGO(버스 실시간 도착) · 서울 열린데이터광장(공항철도 열차 위치) · 버스 시각 기점 출발 기준<br>
         <a href="https://www.airkorea.or.kr/" target="_blank" rel="noopener">AirKorea · 한국환경공단</a> ·
         <a href="https://developer.apple.com/weatherkit/data-source-attribution/" target="_blank" rel="noopener">&#xF8FF; Weather</a></p>
     </section>
@@ -764,6 +801,20 @@ var BUS = {
 };
 
 var RAIL = { minutes: 39, stops: 4 };
+
+/* ================= live arrivals (2026-12-01 09:07~09:10 KST) ================= */
+var LIVE = {
+  at: '12/1 09:10', iso: '2026-12-01T09:10',
+  bus: {
+    stop: '청라국제도시역푸르지오시티', dir: '청라국제도시역 방면',
+    rows: [
+      { no: '44', name: '44번', kind: '간선', color: '#4560d8', eta: 7, stops: 6, next: '다음 약 12분 뒤 · 9정류장 전' },
+      { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: 23, stops: 13, next: '' },
+      { no: '8801', name: '8801번', kind: '지선', color: '#1f8a5c', eta: 24, stops: 18, next: '' }
+    ]
+  },
+  rail: { at: '09:07', station: '청라국제도시역', line: '서울행 · 마곡나루 방면 · 일반열차', status: '2번째 전역', where: '운서 지남' }
+};
 
 /* ================= weather icons ================= */
 function weatherSVG(sky){
@@ -999,6 +1050,9 @@ function renderHome(){
   $('#blogCount').textContent = fmtNum(bl.count);
   $('#stripChannels').textContent = state.channels.length + '채널';
 
+  var b0 = LIVE.bus.rows[0], b2 = LIVE.bus.rows[2];
+  $('#homeBusLive').innerHTML = '<b>' + esc(b0.name) + ' 약 ' + b0.eta + '분</b> · ' + esc(b2.no) + ' 약 ' + b2.eta + '분';
+
   var latest = null;
   blogRecs.forEach(function(r){ if (!latest || r.date > latest.date) latest = r; });
   if (latest) {
@@ -1022,7 +1076,38 @@ function metaBox(label, value){
   return '<div class="mini"><span>' + esc(label) + '</span><b>' + esc(value) + '</b></div>';
 }
 
+function minsSince(isoStr){
+  var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})$/.exec(String(isoStr));
+  if (!m) return null;
+  var t = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]), Number(m[4]), Number(m[5]), 0, 0);
+  return Math.round((Date.now() - t.getTime()) / 60000);
+}
+
+function renderLive(){
+  $('#liveBusRows').innerHTML = LIVE.bus.rows.map(function(r){
+    var soon = r.eta <= 5;
+    return '<div class="lv-row">'
+      + '<span class="rb" style="background:' + r.color + '">' + esc(r.no) + '</span>'
+      + '<div class="lv-main"><div class="lv-title">' + esc(r.name) + '<span class="rkind">' + esc(r.kind) + '</span></div>'
+      + '<div class="lv-sub">' + r.stops + '정류장 전' + (r.next ? ' · ' + esc(r.next) : '') + '</div></div>'
+      + '<div class="lv-eta' + (soon ? ' soon' : '') + '"><b>약 ' + r.eta + '분</b><span>뒤 도착</span></div>'
+      + '</div>';
+  }).join('');
+  $('#liveChip').textContent = LIVE.at;
+  $('#liveRailLine').textContent = LIVE.rail.line;
+  $('#liveRailStatus').textContent = LIVE.rail.status;
+  $('#liveRailWhere').textContent = LIVE.rail.where + ' · ' + LIVE.rail.at;
+  var diff = minsSince(LIVE.iso);
+  var note = $('#liveNote');
+  if (diff !== null && diff > 25) {
+    note.innerHTML = '<b>' + LIVE.at + '</b> 조회값이라 지금 시각과 다를 수 있어요. 최신 도착은 <b>인천버스정보</b>에서 한 번 더 확인해 주세요.';
+  } else {
+    note.innerHTML = '<b>' + LIVE.at + '</b> 기준 도착 정보예요. 버스는 TAGO, 열차는 서울 열린데이터광장 값이에요.';
+  }
+}
+
 function renderCommute(){
+  renderLive();
   var n = WEATHER.now;
   var c = WEATHER.commute;
   var a = WEATHER.air;

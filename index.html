@@ -1161,7 +1161,7 @@ function renderCommute(){
   /* commute header pill */
   var nowForPill = new Date();
   var pill = document.getElementById('commutePill');
-  if (pill) pill.textContent = pad2(nowForPill.getMonth() + 1) + '/' + pad2(nowForPill.getDate()) + ' ' + WD[nowForPill.getDay()] + (nowForPill.getHours() < 12 ? ' 오전' : ' 오후');
+  if (pill) pill.textContent = (nowForPill.getMonth() + 1) + '/' + nowForPill.getDate() + ' ' + WD[nowForPill.getDay()] + (nowForPill.getHours() < 12 ? ' 오전' : ' 오후');
 
   /* bus */
   var now = new Date();

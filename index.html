@@ -455,14 +455,14 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
       </div>
 
       <article class="pcard" id="focus-live">
-        <div class="pc-head"><h3>🛰️ 실시간 도착</h3><span class="chip-plain" id="liveChip">12/11 06:18</span></div>
+        <div class="pc-head"><h3>🛰️ 실시간 도착</h3><span class="chip-plain" id="liveChip">12/11 06:24</span></div>
         <div class="lv-head"><b>청라국제도시역푸르지오시티</b><span>청라국제도시역 방면 · TAGO</span></div>
         <div id="liveBusRows"></div>
         <div class="lv-rail">
-          <div><div class="lv-r1">🚇 공항철도 · 청라국제도시역<span id="liveRailLine">서울행 · 검암방면 (급행)</span></div></div>
-          <div class="lv-r2"><b id="liveRailStatus">전역 출발</b><span id="liveRailWhere">06:16 기준</span></div>
+          <div><div class="lv-r1">🚇 공항철도 · 청라국제도시역<span id="liveRailLine">서울행 · 검암방면 (일반)</span></div></div>
+          <div class="lv-r2"><b id="liveRailStatus">전역 출발</b><span id="liveRailWhere">06:20 기준</span></div>
         </div>
-        <p class="note" id="liveNote">12/11 06:18 기준 도착 정보예요. 버스는 TAGO 실시간 값이고, 열차는 서울 열린데이터광장 값이에요.</p>
+        <p class="note" id="liveNote">12/11 06:24 기준 도착 정보예요. 버스는 TAGO 실시간 값이고, 열차는 서울 열린데이터광장 값이에요.</p>
         <div class="links">
           <a class="link-btn" href="https://place.map.kakao.com/24907984" target="_blank" rel="noopener"><span>카카오맵 실시간 보기<small>공항철도 · 청라국제도시역</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
           <a class="link-btn" href="https://map.kakao.com/link/map/%EC%B2%AD%EB%9D%BC%EA%B5%AD%EC%A0%9C%EB%8F%84%EC%8B%9C%EC%97%AD%ED%91%B8%EB%A5%B4%EC%A7%80%EC%98%A4%EC%8B%9C%ED%8B%B0%2089524%20%EC%A0%95%EB%A5%98%EC%9E%A5,37.551779,126.617919" target="_blank" rel="noopener"><span>카카오맵 실시간 보기<small>버스 · 푸르지오시티 89524</small></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M19 14v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/></svg></a>
@@ -484,7 +484,7 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
           <div class="c-head"><span class="em">🚌</span><span class="tt">청라 → 마곡나루</span><span class="c-chip">3노선</span></div>
           <div class="c-body">
             <div class="big">39분<small>공항철도</small></div>
-            <div class="c-line"><span class="k">도착</span><span id="homeBusLive">44번 약 3분 · 8801번 약 5분 (06:18)</span></div>
+            <div class="c-line"><span class="k">도착</span><span id="homeBusLive">8801번 약 1분 · 44번 약 14분 (06:24)</span></div>
             <div class="c-line"><span class="k">버스</span><span><b>44 · 8801 · 인천e음85</b></span></div>
             <div class="c-line"><span class="k">정류장</span><span>89574 · 89524</span></div>
           </div>
@@ -514,7 +514,7 @@ textarea#pasteArea{min-height:66px;resize:vertical;font-family:ui-monospace,Menl
       </div>
 
       <p class="home-note">카드를 누르면 상세 화면으로 이동해요 · 인터넷 없이도 열리는 단일 HTML<br>
-        날씨·대기질 12/11 06:16 · 도착정보 12/11 06:18 조회값 · 버스는 기점 출발 기준</p>
+        날씨·대기질 12/11 06:22 · 도착정보 12/11 06:24 조회값 · 버스는 기점 출발 기준</p>
     </section>
 
     <!-- ================= COMMUTE ================= -->
@@ -774,9 +774,9 @@ var Store = (function(){
   };
 })();
 
-/* ================= verified static data (2026-12-11 06:16 KST) ================= */
+/* ================= verified static data (2026-12-11 06:22 KST) ================= */
 var WEATHER = {
-  observed: '12/11 06:16',
+  observed: '12/11 06:22',
   now: { sky: '구름 조금', temp: 3, feels: 3, humidity: 89, windDir: '남', wind: 4 },
   commute: { label: '12/11 (금)', window: '07:00~09:00', temp: 3, tempMax: 4, sky: '대체로 흐림', pop: 0, popMin: 0, popMax: 0, wind: '4~5 km/h', low: 2, high: 8, sunrise: '07:37', sunset: '17:14' },
   air: { station: '강서구 측정소', at: '05:00', pm10: 9, pm25: 5 },
@@ -802,18 +802,18 @@ var BUS = {
 
 var RAIL = { minutes: 39, stops: 4 };
 
-/* ================= live arrivals (2026-12-11 06:18 KST) ================= */
+/* ================= live arrivals (2026-12-11 06:24 KST) ================= */
 var LIVE = {
-  at: '12/11 06:18', iso: '2026-12-11T06:18',
+  at: '12/11 06:24', iso: '2026-12-11T06:24',
   bus: {
     stop: '청라국제도시역푸르지오시티', dir: '청라국제도시역 방면',
     rows: [
-      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: 3, stops: 4, next: '다음 약 18분' },
-      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: 5, stops: 4, next: '다음 약 25분' },
-      { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: 26, stops: 19, next: '' }
+      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: 1, stops: 2, next: '다음 약 21분' },
+      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: 14, stops: 11, next: '' },
+      { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: 24, stops: 18, next: '' }
     ]
   },
-  rail: { at: '06:16', station: '청라국제도시역', line: '서울행 · 검암방면 (급행)', status: '전역 출발' }
+  rail: { at: '06:20', station: '청라국제도시역', line: '서울행 · 검암방면 (일반)', status: '전역 출발' }
 };
 
 /* ================= weather icons ================= */

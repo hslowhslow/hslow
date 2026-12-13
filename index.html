@@ -774,18 +774,18 @@ var Store = (function(){
   };
 })();
 
-/* ================= verified static data (2026-12-11 06:28 KST) ================= */
+/* ================= verified static data (2026-12-14 06:00 KST) ================= */
 var WEATHER = {
-  observed: '12/11 06:28',
-  now: { sky: '구름 조금', temp: 3, feels: 3, humidity: 89, windDir: '남', wind: 4 },
-  commute: { label: '12/11 (금)', window: '07:00~09:00', temp: 3, tempMax: 4, sky: '대체로 흐림', pop: 0, popMin: 0, popMax: 0, wind: '4~5 km/h', low: 2, high: 8, sunrise: '07:37', sunset: '17:14' },
+  observed: '12/14 06:00',
+  now: { sky: '흐림', temp: 5, feels: 2, humidity: 84, windDir: '북', wind: 12 },
+  commute: { label: '12/14 (월)', window: '07:00~09:00', temp: 4, tempMax: 5, sky: '대체로 흐림', pop: 0, popMin: 0, popMax: 0, wind: '12~12 km/h', low: 3, high: 8, sunrise: '07:39', sunset: '17:15' },
   air: { station: '강서구 측정소', at: '05:00', pm10: 9, pm25: 5 },
   weekly: [
-    { label: '12/11', day: '금', sky: '대체로 흐림', low: 2, high: 8, pop: 0 },
-    { label: '12/12', day: '토', sky: '구름 조금', low: -2, high: 5, pop: 0 },
-    { label: '12/13', day: '일', sky: '이슬비', low: 0, high: 8, pop: 55 },
-    { label: '12/14', day: '월', sky: '이슬비', low: 2, high: 8, pop: 71 },
-    { label: '12/15', day: '화', sky: '대체로 흐림', low: 1, high: 7, pop: 0 }
+    { label: '12/14', day: '월', sky: '이슬비', low: 3, high: 8, pop: 50 },
+    { label: '12/15', day: '화', sky: '흐림', low: 2, high: 7, pop: 0 },
+    { label: '12/16', day: '수', sky: '비', low: 2, high: 7, pop: 73 },
+    { label: '12/17', day: '목', sky: '비', low: 2, high: 6, pop: 93 },
+    { label: '12/18', day: '금', sky: '대체로 흐림', low: -3, high: 3, pop: 0 }
   ]
 };
 
@@ -802,18 +802,18 @@ var BUS = {
 
 var RAIL = { minutes: 39, stops: 4 };
 
-/* ================= live arrivals (2026-12-11 06:33 KST) ================= */
+/* ================= live arrivals (2026-12-14 06:03 KST) ================= */
 var LIVE = {
-  at: '12/11 06:33', iso: '2026-12-11T06:33',
+  at: '12/14 06:03', iso: '2026-12-14T06:03',
   bus: {
     stop: '청라국제도시역푸르지오시티', dir: '청라국제도시역 방면',
     rows: [
-      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: 5, stops: 6, next: '다음 약 7분' },
-      { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: 12, stops: 8, next: '' },
-      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: 12, stops: 10, next: '' }
+      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: 5, stops: 5, next: '다음 약 18분' },
+      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: 13, stops: 13, next: '' },
+      { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: null, stops: null, next: '' }
     ]
   },
-  rail: { at: '06:32', station: '청라국제도시역', line: '서울행 · 검암방면 (일반)', status: '전역 출발' }
+  rail: { at: '06:00', station: '청라국제도시역', line: '서울행 · 검암방면 (일반)', status: '전역 출발' }
 };
 
 /* ================= weather icons ================= */

@@ -1,0 +1,3555 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f7f5ef">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="인스타 300채널">
+<meta name="format-detection" content="telephone=no">
+<meta name="description" content="실제 300개 채널 리스트 기반 인스타그램 영업 성과 대시보드 (수치는 샘플)">
+<title>인스타그램 300채널 성과 대시보드</title>
+<style>
+*,*::before,*::after{box-sizing:border-box}
+:root{
+  color-scheme:light;
+  --cream:#f7f5ef;
+  --paper:#ffffff;
+  --outside:#e8e3d7;
+  --ink:#20241b;
+  --ink2:#464c3e;
+  --sub:#79806f;
+  --faint:#a7ac9d;
+  --line:rgba(32,36,27,.09);
+  --line2:rgba(32,36,27,.055);
+  --green:#4d791d;
+  --green-mid:#7fb53a;
+  --green-soft:#eef5e0;
+  --sky:#3a76b8;
+  --sky-soft:#e9f1fa;
+  --amber:#a9790c;
+  --amber-soft:#fbf2df;
+  --red:#c8393f;
+  --red-soft:#fceaeb;
+  --good:#1f8a5c;
+  --shadow:0 1px 2px rgba(60,50,30,.05),0 12px 28px -20px rgba(60,50,30,.45);
+  --shadow-lg:0 2px 4px rgba(60,50,30,.06),0 20px 40px -24px rgba(60,50,30,.5);
+  --radius:16px;
+  --safe:env(safe-area-inset-bottom,0px);
+}
+html{-webkit-text-size-adjust:100%}
+html,body{margin:0;padding:0}
+body{
+  background:var(--outside);
+  color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic","Noto Sans KR",sans-serif;
+  font-size:14px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  -webkit-tap-highlight-color:transparent;
+}
+body.lock{overflow:hidden}
+h1,h2,h3,h4,p,figure,ol,ul{margin:0}
+button{font-family:inherit;color:inherit}
+a{color:inherit}
+svg{display:block}
+.hidden{display:none!important}
+.muted{color:var(--sub)}
+.up{color:var(--good)}
+.down{color:var(--red)}
+
+.shell{
+  position:relative;
+  max-width:1200px;
+  margin:0 auto;
+  min-height:100vh;
+  min-height:100dvh;
+  background:var(--cream);
+  box-shadow:0 0 0 1px rgba(32,36,27,.05);
+}
+
+/* ---------- sticky head ---------- */
+.shell-head{
+  position:sticky;top:0;z-index:40;
+  background:rgba(247,245,239,.92);
+  -webkit-backdrop-filter:saturate(1.4) blur(14px);
+  backdrop-filter:saturate(1.4) blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.head-inner{padding:14px 22px 0}
+.head-top{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:11px;min-width:0}
+.brand-mark{
+  width:38px;height:38px;flex:0 0 auto;border-radius:12px;
+  background:linear-gradient(150deg,#8dc63f,#4d791d);
+  color:#fff;display:grid;place-items:center;
+  font-size:15px;font-weight:800;letter-spacing:-.03em;
+  box-shadow:0 7px 16px -9px rgba(77,121,29,.95);
+}
+.eyebrow{margin:0;font-size:11px;font-weight:700;color:var(--sub);letter-spacing:.02em}
+h1{margin:1px 0 0;font-size:20px;line-height:1.25;font-weight:800;letter-spacing:-.035em;white-space:nowrap}
+.head-meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.badge{
+  display:inline-flex;align-items:center;gap:5px;
+  background:var(--paper);border:1px solid var(--line);
+  border-radius:99px;padding:4px 10px;
+  font-size:11px;font-weight:700;color:var(--ink2);
+  box-shadow:0 1px 2px rgba(60,50,30,.04);
+}
+.badge .dot{width:5px;height:5px;border-radius:50%;background:var(--green-mid)}
+.badge.live .dot{background:var(--sky)}
+.asof{font-size:11.5px;font-weight:600;color:var(--sub);white-space:nowrap}
+.tabs{display:flex;gap:2px;margin-top:12px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{
+  border:0;background:transparent;cursor:pointer;
+  padding:11px 15px 12px;border-bottom:2px solid transparent;
+  font-size:13.5px;font-weight:700;color:var(--sub);letter-spacing:-.02em;white-space:nowrap;
+  transition:color .15s;
+}
+.tab:hover{color:var(--ink2)}
+.tab.is-active{color:var(--green);border-bottom-color:var(--green)}
+.tab .count{
+  display:inline-block;margin-left:5px;padding:1px 6px;border-radius:99px;
+  background:rgba(32,36,27,.06);font-size:10.5px;font-weight:800;color:var(--sub);vertical-align:1px;
+}
+.tab.is-active .count{background:var(--green-soft);color:var(--green)}
+
+/* ---------- main ---------- */
+main{padding:16px 22px 34px}
+
+/* ---------- KPI ---------- */
+.kpi-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:11px}
+.kpi{
+  position:relative;display:flex;flex-direction:column;gap:5px;
+  background:var(--paper);border:1px solid var(--line);border-radius:var(--radius);
+  padding:14px 15px 12px;box-shadow:var(--shadow);cursor:pointer;min-width:0;
+  transition:transform .18s ease,box-shadow .18s ease,border-color .18s;
+  outline-offset:2px;
+}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow-lg);border-color:rgba(32,36,27,.14)}
+.kpi:active{transform:none}
+.kpi-label{display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:11.5px;font-weight:700;color:var(--sub);min-height:20px}
+.kpi-period{font-size:9.5px;font-weight:800;color:var(--green);background:var(--green-soft);border-radius:5px;padding:1px 5px;letter-spacing:-.01em}
+.kpi-value{font-size:27px;line-height:1.1;font-weight:800;letter-spacing:-.045em;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi-value .unit{font-size:14px;font-weight:700;letter-spacing:-.02em;color:var(--ink2);margin-left:1px}
+.kpi-foot{display:flex;align-items:center;gap:7px;flex-wrap:wrap;font-size:11.5px;font-weight:600;color:var(--sub);min-height:17px}
+.kpi-foot .delta{font-weight:800;font-variant-numeric:tabular-nums}
+.kpi-foot .sep{width:1px;height:9px;background:var(--line)}
+.kpi-foot .mini{display:inline-flex;align-items:center;gap:3px}
+.kpi-foot .dot{width:5px;height:5px;border-radius:50%;flex:0 0 auto}
+.kpi-foot .dot.w{background:#d9a93a}
+.kpi-foot .dot.b{background:var(--red)}
+.kpi-foot .dot.g{background:#9aa596}
+.kpi-spark{margin-top:auto;width:100%;height:26px;opacity:.9}
+.kpi-more{font-size:11px;font-weight:800;color:var(--green);letter-spacing:-.01em}
+.kpi .kpi-tail{margin-top:auto}
+.thead .th:last-child{padding-left:8px}
+.trow .row-status{padding-left:8px}
+.bar{height:6px;border-radius:99px;background:#edeade;overflow:hidden;margin:2px 0 1px}
+.bar>i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#a7d05f,#5d8f22);transition:width .6s cubic-bezier(.3,.9,.3,1)}
+.bar.warn>i{background:linear-gradient(90deg,#f0c26a,#c98a12)}
+.bar.bad>i{background:linear-gradient(90deg,#f09a9d,#c8393f)}
+
+.seg{display:inline-flex;background:#f0ede2;border-radius:9px;padding:2px;gap:1px;vertical-align:middle}
+.seg button{
+  border:0;background:transparent;border-radius:7px;cursor:pointer;
+  padding:3px 7px;font-size:10.5px;font-weight:800;color:var(--sub);letter-spacing:-.01em;white-space:nowrap;
+}
+.seg button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(0,0,0,.09)}
+
+/* ---------- period bar ---------- */
+.period-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:11px}
+.seg-period{display:inline-flex;background:#eae6d9;border-radius:11px;padding:3px;gap:2px}
+.seg-period button{
+  border:0;background:transparent;border-radius:8px;cursor:pointer;
+  padding:6px 15px;font-size:12.5px;font-weight:800;color:var(--ink2);letter-spacing:-.02em;
+  transition:background .15s,color .15s,box-shadow .15s,transform .12s;
+}
+.seg-period button:hover{color:var(--ink);background:rgba(255,255,255,.6)}
+.seg-period button.on{background:#fff;color:var(--green);box-shadow:0 1px 3px rgba(60,50,30,.16),inset 0 0 0 1px rgba(77,121,29,.24)}
+.seg-period button:active{transform:scale(.97)}
+.period-note{font-size:11.5px;font-weight:700;color:var(--sub);letter-spacing:-.01em;font-variant-numeric:tabular-nums}
+
+/* ---------- region trend chart ---------- */
+.rt-metrics{flex-wrap:wrap}
+.rt-metrics button{padding:4px 9px;font-size:11px}
+.rt-legend{display:flex;flex-wrap:wrap;gap:5px;margin:0 0 10px}
+.rt-legend .lg{
+  display:inline-flex;align-items:center;gap:5px;cursor:pointer;
+  border:1px solid var(--line);background:#fff;border-radius:99px;padding:4px 9px;
+  font-size:11px;font-weight:700;color:var(--ink2);letter-spacing:-.01em;white-space:nowrap;
+  transition:opacity .15s,border-color .15s,background .15s;
+}
+.rt-legend .lg i{width:8px;height:8px;border-radius:50%;flex:0 0 auto}
+.rt-legend .lg .nm{font-weight:800}
+.rt-legend .lg .val{color:var(--faint);font-weight:700;font-variant-numeric:tabular-nums}
+.rt-legend .lg:hover{border-color:rgba(32,36,27,.22)}
+.rt-legend .lg.on{background:#fbfdf5;box-shadow:inset 0 0 0 1px rgba(77,121,29,.28)}
+.rt-legend .lg.on .val{color:var(--ink2)}
+.rt-legend .lg.dim{opacity:.4}
+.rt-legend .lg-all{
+  border:1px dashed rgba(32,36,27,.2);background:transparent;border-radius:99px;cursor:pointer;
+  padding:4px 10px;font-size:11px;font-weight:800;color:var(--sub);letter-spacing:-.01em;
+}
+.rt-legend .lg-all:disabled{opacity:.35;cursor:default}
+.rt-wrap{position:relative}
+.rt-wrap svg{display:block;width:100%;touch-action:pan-y}
+.rt-wrap .rt-svg text.ax{font-size:9.5px;font-weight:700;fill:#a7ac9d;font-family:inherit}
+.rt-wrap .rt-svg text.ax.last{fill:#5d8f22;font-weight:800}
+.rt-tip{
+  position:absolute;z-index:6;pointer-events:none;opacity:0;transition:opacity .12s;
+  background:rgba(255,255,255,.985);border:1px solid var(--line);border-radius:11px;
+  box-shadow:0 12px 26px -16px rgba(60,50,30,.7);padding:8px 10px;
+  font-size:11px;font-weight:700;color:var(--sub);min-width:138px;
+}
+.rt-tip.show{opacity:1}
+.rt-tip.stacked{
+  position:static;opacity:1;width:100%;min-width:0;margin-top:9px;
+  background:#fbfaf3;box-shadow:none;display:grid;grid-template-columns:1fr 1fr;gap:0 12px;
+}
+.rt-tip.stacked .tt-h{grid-column:1/-1;margin-bottom:3px}
+.rt-tip .tt-h{font-size:10.5px;font-weight:800;color:var(--faint);letter-spacing:-.01em;margin-bottom:5px;white-space:nowrap}
+.rt-tip .tt-row{display:flex;align-items:center;gap:6px;padding:1.5px 0;white-space:nowrap;color:var(--faint)}
+.rt-tip .tt-row i{width:6px;height:6px;border-radius:50%;flex:0 0 auto;opacity:.5}
+.rt-tip .tt-row b{margin-left:auto;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.rt-tip .tt-row.sel{color:var(--ink)}
+.rt-tip .tt-row.sel i{opacity:1}
+.rt-note{margin-top:8px;font-size:10.5px;font-weight:600;color:var(--faint);line-height:1.5}
+.rt-card{margin-top:12px}
+
+/* ---------- cards / sections ---------- */
+.view{display:block}
+.stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
+.watch-grid{display:grid;grid-template-columns:minmax(0,1.28fr) minmax(0,1fr);gap:12px;margin-top:12px;align-items:start}
+.card{
+  background:var(--paper);border:1px solid var(--line);border-radius:18px;
+  padding:17px 18px 15px;box-shadow:var(--shadow);min-width:0;
+}
+.card-head{display:flex;align-items:center;justify-content:space-between;gap:9px;margin-bottom:14px;flex-wrap:wrap}
+.card-head h2{margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em;display:flex;align-items:center;gap:7px}
+.card-head h2 .tag{font-size:10.5px;font-weight:800;color:var(--green);background:var(--green-soft);border-radius:6px;padding:2px 6px;letter-spacing:-.01em}
+.card-head .hint{font-size:11px;font-weight:600;color:var(--faint)}
+.card-head .spacer{flex:1 1 auto}
+.link-btn{
+  border:0;background:transparent;cursor:pointer;padding:2px 0;
+  font-size:11.5px;font-weight:800;color:var(--green);letter-spacing:-.01em;
+}
+
+/* ---------- HQ comparison ---------- */
+.hq-chart{display:flex;flex-direction:column;gap:13px}
+.hq-row{display:grid;grid-template-columns:96px minmax(0,1fr) 88px;gap:10px;align-items:center}
+.hq-name{font-size:12.5px;font-weight:700;letter-spacing:-.02em;display:flex;flex-direction:column;min-width:0}
+.hq-name strong{font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hq-name span{font-size:10px;font-weight:600;color:var(--faint)}
+.hq-track{position:relative;height:20px;border-radius:6px;background:#f1efe4;overflow:visible}
+.hq-track-in{position:absolute;inset:0;border-radius:6px;overflow:hidden}
+.hq-fill{height:100%;border-radius:6px;background:linear-gradient(90deg,#b7d986,#5d8f22);transition:width .55s cubic-bezier(.3,.9,.3,1)}
+.hq-row.lead .hq-fill{background:linear-gradient(90deg,#8dc63f,#47701a)}
+.hq-avg{position:absolute;top:-3px;bottom:-3px;width:0;border-left:1.5px dashed rgba(32,36,27,.4);pointer-events:none}
+.hq-val{text-align:right;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums;letter-spacing:-.02em;display:flex;flex-direction:column;align-items:flex-end;line-height:1.3}
+.hq-val .vs{font-size:10px;font-weight:800;letter-spacing:-.01em}
+.hq-legend{display:flex;align-items:center;gap:5px;margin-top:14px;padding-top:11px;border-top:1px dashed var(--line);font-size:10.5px;font-weight:600;color:var(--faint)}
+.hq-legend .mark{width:0;height:10px;border-left:1.5px dashed rgba(32,36,27,.4)}
+.hq-legend strong{color:var(--ink2);font-weight:800}
+
+/* ---------- rank list ---------- */
+.rank-list{list-style:none;padding:0;display:flex;flex-direction:column;gap:1px}
+.rank-item{
+  display:grid;grid-template-columns:20px minmax(0,1fr) auto 52px;gap:9px;align-items:center;
+  width:100%;border:0;background:transparent;text-align:left;cursor:pointer;
+  padding:8px 6px;border-radius:11px;transition:background .15s;
+}
+.rank-item:hover{background:#faf8f1}
+.rank-no{
+  height:20px;border-radius:6px;display:grid;place-items:center;
+  background:var(--green-soft);color:var(--green);font-size:10.5px;font-weight:800;
+}
+#topList>li:first-child .rank-no{background:var(--green);color:#fff}
+.rank-name{display:flex;flex-direction:column;min-width:0}
+.rank-name strong{font-size:12.5px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-name span{font-size:10.5px;font-weight:600;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank-delta{text-align:right;font-size:12px;font-weight:800;color:var(--good);font-variant-numeric:tabular-nums;line-height:1.3;display:flex;flex-direction:column;align-items:flex-end}
+.rank-delta em{font-style:normal;font-size:10px;font-weight:700;color:var(--faint)}
+.rank-item .kpi-spark{height:20px;width:52px;opacity:.85}
+
+/* ---------- alerts ---------- */
+.alert-list{display:flex;flex-direction:column;gap:7px}
+.alert-row{
+  display:grid;grid-template-columns:minmax(0,1.15fr) auto minmax(0,.9fr) 14px;gap:10px;align-items:center;
+  width:100%;text-align:left;cursor:pointer;
+  background:#fdfbf6;border:1px solid var(--line2);border-radius:12px;padding:10px 12px;
+  transition:border-color .15s,background .15s;
+}
+.alert-row:hover{border-color:rgba(200,57,63,.32);background:#fff9f8}
+.alert-main{min-width:0;display:flex;flex-direction:column}
+.alert-main strong{font-size:12.5px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alert-main span{font-size:10.5px;font-weight:600;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.alert-chips{display:flex;gap:4px;flex-wrap:wrap}
+.alert-meta{display:flex;align-items:center;gap:8px;justify-content:flex-end;font-size:11px;font-weight:700;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.alert-meta .arrow{color:var(--faint);font-size:13px;font-weight:700}
+.chip{
+  display:inline-flex;align-items:center;gap:3px;border-radius:99px;
+  padding:2px 7px;font-size:10px;font-weight:800;letter-spacing:-.01em;white-space:nowrap;
+}
+.s-top{background:var(--green-soft);color:var(--green)}
+.s-normal{background:#f0f0e8;color:var(--ink2)}
+.s-alert{background:var(--red-soft);color:var(--red)}
+.r-warn{background:var(--amber-soft);color:var(--amber)}
+.r-bad{background:var(--red-soft);color:#ad2c33}
+
+/* ---------- toolbar ---------- */
+.toolbar{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin-bottom:11px}
+.search{
+  flex:1 1 210px;display:flex;align-items:center;gap:7px;min-width:0;
+  background:#f8f6ee;border:1px solid var(--line);border-radius:11px;padding:8px 11px;
+  transition:border-color .15s,background .15s;
+}
+.search:focus-within{background:#fff;border-color:rgba(77,121,29,.45)}
+.search svg{width:14px;height:14px;flex:0 0 auto;stroke:var(--faint)}
+.search input{
+  border:0;background:transparent;font:inherit;font-size:13px;font-weight:600;
+  width:100%;min-width:0;outline:none;color:var(--ink);padding:0;
+}
+.search input::placeholder{color:var(--faint);font-weight:500}
+select.sel:focus{outline:none}
+select.sel:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+select.sel{
+  appearance:none;-webkit-appearance:none;
+  flex:0 0 auto;
+  border:1px solid var(--line);background:#fff;border-radius:11px;
+  padding:8px 27px 8px 11px;font:inherit;font-size:12.5px;font-weight:700;color:var(--ink2);
+  cursor:pointer;letter-spacing:-.01em;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='7' viewBox='0 0 10 7'><path d='M1 1.5 5 5.5 9 1.5' fill='none' stroke='%2379806f' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/></svg>");
+  background-repeat:no-repeat;background-position:right 10px center;
+}
+.chips{display:flex;gap:4px;flex-wrap:wrap}
+.chips button{
+  border:1px solid var(--line);background:#fff;border-radius:99px;cursor:pointer;
+  padding:6px 11px;font-size:11.5px;font-weight:700;color:var(--sub);letter-spacing:-.01em;
+  transition:background .15s,color .15s,border-color .15s;
+}
+.chips button:hover{border-color:rgba(32,36,27,.2)}
+.chips button.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.chips button .n{opacity:.6;font-weight:800;margin-left:3px;font-size:10.5px}
+.btn{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--line);background:#fff;border-radius:11px;cursor:pointer;
+  padding:8px 12px;font-size:12.5px;font-weight:700;color:var(--ink2);letter-spacing:-.01em;
+  text-decoration:none;white-space:nowrap;
+  transition:background .15s,border-color .15s;
+}
+.btn:hover{border-color:rgba(32,36,27,.22);background:#fdfcf7}
+.btn svg{width:13px;height:13px;stroke:currentColor;fill:none;stroke-width:1.7}
+.btn.primary{background:var(--green);border-color:var(--green);color:#fff}
+.btn.primary:hover{background:#41671a}
+.result-line{display:block;font-size:11.5px;font-weight:600;color:var(--sub);margin:0 2px 9px}
+.result-line>span{margin-left:5px}
+.result-line strong{font-size:13px;font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+.result-line .k{color:var(--ink2);font-weight:700}
+
+/* ---------- table ---------- */
+.table{position:relative}
+.thead,.trow{
+  display:grid;
+  grid-template-columns:minmax(0,1.62fr) minmax(0,.86fr) minmax(0,.78fr) minmax(0,.95fr) minmax(0,.9fr) minmax(0,.84fr) minmax(0,.82fr) minmax(0,.66fr) minmax(0,.78fr) minmax(0,.72fr);
+  gap:6px;align-items:center;
+}
+.thead{
+  padding:9px 13px;background:#f4f2e8;border:1px solid var(--line);border-radius:12px;
+  font-size:10.5px;font-weight:800;color:var(--sub);letter-spacing:-.01em;
+}
+.thead .th{display:flex;align-items:center;gap:2px;white-space:nowrap}
+.thead .th.num{justify-content:flex-end}
+.th-btn{
+  border:0;background:transparent;cursor:pointer;padding:0;font:inherit;color:inherit;
+  display:inline-flex;align-items:center;gap:3px;letter-spacing:inherit;white-space:nowrap;
+}
+.th-btn:hover{color:var(--ink)}
+.th-btn.on{color:var(--green)}
+.th-btn .dir{font-size:9px}
+.tbody{margin-top:6px;display:flex;flex-direction:column;gap:0;border:1px solid var(--line);border-radius:13px;overflow:hidden;background:#fff}
+.trow{padding:10px 13px;background:#fff;border-top:1px solid var(--line2);cursor:pointer;transition:background .13s;text-align:left;width:100%;border-left:0;border-right:0;border-bottom:0;font:inherit}
+.trow:first-child{border-top:0}
+.trow:hover{background:#fbf9f2}
+.trow:focus-visible{outline:2px solid var(--green);outline-offset:-2px}
+.c-name{display:flex;flex-direction:column;min-width:0;line-height:1.35}
+.c-name strong{font-size:12.5px;font-weight:800;letter-spacing:-.02em;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-name .sub{font-size:10.5px;font-weight:600;color:var(--faint);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.c-name .sub-hq{display:none}
+.tc{font-size:12px;font-weight:600;color:var(--ink2);min-width:0;font-variant-numeric:tabular-nums}
+.tc.num{text-align:right;justify-self:end}
+.tc .pct{display:block;font-style:normal;font-size:10px;font-weight:700;color:var(--faint);letter-spacing:-.01em}
+.tc .warn-txt{color:var(--red);font-weight:800}
+.tc .ok-txt{color:var(--green);font-weight:800}
+.tc-hq{font-size:11.5px;color:var(--sub);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pager{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:14px 2px 2px;flex-wrap:wrap}
+.pager .info{font-size:11.5px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
+.pager .info strong{color:var(--ink);font-weight:800}
+.pager .pages{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.pager button{
+  border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;
+  min-width:31px;height:31px;padding:0 7px;font-size:11.5px;font-weight:800;color:var(--ink2);
+  font-variant-numeric:tabular-nums;transition:background .13s,border-color .13s;
+}
+.pager button:hover:not(:disabled){border-color:rgba(32,36,27,.22);background:#fdfcf7}
+.pager button.on{background:var(--green);border-color:var(--green);color:#fff}
+.pager button:disabled{opacity:.35;cursor:default}
+.pager .gap{color:var(--faint);font-size:11px;padding:0 1px}
+.empty{
+  padding:38px 18px;text-align:center;border:1px dashed var(--line);border-radius:14px;
+  background:#fdfcf7;color:var(--sub);font-size:12.5px;font-weight:600;
+}
+.empty strong{display:block;color:var(--ink);font-size:13.5px;font-weight:800;margin-bottom:3px}
+.foot-note{
+  margin-top:14px;padding:0 2px calc(6px + var(--safe));
+  font-size:10.5px;line-height:1.6;color:var(--faint);font-weight:600;
+}
+.foot-note b{color:var(--sub);font-weight:800}
+
+/* ---------- drawer ---------- */
+.drawer-backdrop{
+  position:fixed;inset:0;z-index:60;
+  background:rgba(26,29,20,.34);
+  -webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);
+  opacity:0;pointer-events:none;transition:opacity .24s ease;
+}
+.drawer-backdrop.show{opacity:1;pointer-events:auto}
+.drawer{
+  position:fixed;z-index:61;top:0;right:0;bottom:0;
+  width:min(468px,100%);
+  background:var(--cream);
+  box-shadow:-24px 0 70px -34px rgba(0,0,0,.55);
+  transform:translateX(103%);
+  transition:transform .3s cubic-bezier(.32,.72,.28,1);
+  display:flex;flex-direction:column;
+  visibility:hidden;
+}
+.drawer.open{transform:none;visibility:visible}
+.dw-head{
+  padding:16px 18px 13px;border-bottom:1px solid var(--line);
+  display:flex;align-items:flex-start;justify-content:space-between;gap:10px;
+  background:rgba(247,245,239,.97);flex:0 0 auto;
+}
+.dw-chips{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:5px}
+.dw-head h2{margin:0;font-size:18px;font-weight:800;letter-spacing:-.035em;line-height:1.3}
+.dw-sub{margin-top:2px;font-size:11.5px;font-weight:600;color:var(--sub)}
+.dw-sub .ig-link{color:var(--green);font-weight:800;text-decoration:none;border-bottom:1px solid rgba(77,121,29,.32)}
+.dw-sub .ig-link:hover{border-bottom-color:var(--green)}
+.dw-sub .ig-none{color:var(--faint);font-weight:700}
+.dw-sub .ig-arrow{font-size:9.5px;margin-left:2px;opacity:.7;vertical-align:1px}
+.icon-btn{
+  border:1px solid var(--line);background:#fff;border-radius:10px;cursor:pointer;
+  width:31px;height:31px;display:grid;place-items:center;flex:0 0 auto;
+  font-size:14px;font-weight:700;color:var(--sub);
+}
+.icon-btn:hover{background:#fdfcf7;color:var(--ink)}
+.dw-body{flex:1 1 auto;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px 18px 18px;display:flex;flex-direction:column;gap:13px}
+.dw-sec{background:var(--paper);border:1px solid var(--line);border-radius:15px;padding:14px}
+.dw-sec>h3{font-size:11.5px;font-weight:800;color:var(--sub);letter-spacing:-.01em;margin:0 0 9px}
+.dw-sec-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.dw-sec-head h3{margin:0;font-size:11.5px;font-weight:800;color:var(--sub)}
+.dw-big{font-size:19px;font-weight:800;letter-spacing:-.04em;font-variant-numeric:tabular-nums;line-height:1}
+.dw-big em{font-style:normal;font-size:11px;font-weight:700;color:var(--sub);margin-left:1px}
+.dw-big.up{color:var(--good)}
+.dw-big.down{color:var(--red)}
+.chart{width:100%;height:auto;overflow:visible}
+.chart text.ax{font-size:9px;font-weight:700;fill:#a7ac9d;font-family:inherit}
+.chart text.vl{font-size:8.5px;font-weight:800;fill:#79806f;font-family:inherit}
+.dw-period{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:11px;font-weight:800;color:var(--sub)}
+.dw-period .seg{padding:2px}
+.dw-period .seg button{padding:4px 10px;font-size:11px}
+.dw-sec-head h3 em.dw-range{font-style:normal;font-size:10px;font-weight:700;color:var(--faint);margin-left:3px}
+.chart text.ax.last{fill:#5d8f22;font-weight:800}
+.dw-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;font-size:10.5px;font-weight:700;color:var(--faint);font-variant-numeric:tabular-nums}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);border-radius:11px;overflow:hidden;border:1px solid var(--line2)}
+.metrics .m{background:#fff;padding:9px 10px;display:flex;flex-direction:column;gap:1px;min-width:0}
+.metrics .m span{font-size:10px;font-weight:700;color:var(--faint);letter-spacing:-.01em}
+.metrics .m strong{font-size:13.5px;font-weight:800;letter-spacing:-.03em;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.metrics .m strong em{font-style:normal;font-size:10px;font-weight:700;color:var(--sub);margin-left:1px}
+.funnel{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.fn-row{display:grid;grid-template-columns:72px minmax(0,1fr) 62px;gap:8px;align-items:center}
+.fn-label{font-size:10.5px;font-weight:700;color:var(--sub)}
+.fn-track{display:block;height:16px;border-radius:5px;background:#f1efe4;overflow:hidden}
+.fn-fill{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,#cfe3f5,#7aa9d6)}
+.fn-row:nth-child(2) .fn-fill{background:linear-gradient(90deg,#d5e7f7,#4f8ac4)}
+.fn-row:nth-child(3) .fn-fill{background:linear-gradient(90deg,#8dc63f,#4d791d)}
+.fn-val{text-align:right;font-size:10.5px;font-weight:800;font-variant-numeric:tabular-nums;color:var(--ink2)}
+.fn-val em{display:block;font-style:normal;font-size:9px;font-weight:700;color:var(--faint)}
+.upload-box .ub-top{display:flex;align-items:baseline;justify-content:space-between;font-size:11.5px;font-weight:700;color:var(--sub);margin-bottom:7px}
+.upload-box .ub-top strong{font-size:15px;font-weight:800;color:var(--ink);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.ub-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px;font-size:10.5px;font-weight:700;color:var(--faint)}
+.ub-foot .up,.ub-foot .down{font-weight:800}
+.dw-actions{
+  flex:0 0 auto;padding:11px 18px calc(11px + var(--safe));
+  border-top:1px solid var(--line);background:rgba(247,245,239,.97);
+  display:flex;gap:7px;
+}
+.dw-actions .btn{flex:1 1 auto;justify-content:center}
+
+.toast{
+  position:fixed;z-index:90;left:50%;bottom:calc(26px + var(--safe));
+  transform:translate(-50%,16px);opacity:0;pointer-events:none;
+  background:rgba(32,36,27,.94);color:#fff;border-radius:12px;
+  padding:9px 15px;font-size:12px;font-weight:700;letter-spacing:-.01em;
+  box-shadow:0 12px 30px -12px rgba(0,0,0,.6);
+  transition:opacity .22s,transform .22s;max-width:86vw;text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ---------- header data actions (CSV 업로드 · 양식 · 초기화) ---------- */
+.period-gap{flex:1 1 14px}
+.data-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dbtn{
+  display:inline-flex;align-items:center;gap:5px;
+  border:1px solid var(--line);background:#fff;border-radius:9px;cursor:pointer;
+  padding:5px 9px;font-size:11px;font-weight:800;color:var(--ink2);letter-spacing:-.02em;
+  white-space:nowrap;box-shadow:0 1px 2px rgba(60,50,30,.04);
+  transition:background .15s,border-color .15s,color .15s,box-shadow .15s;
+}
+.dbtn svg{width:12px;height:12px;flex:0 0 auto;stroke:currentColor;fill:none;stroke-width:1.8}
+.dbtn:hover{background:#fdfcf7;border-color:rgba(32,36,27,.24);color:var(--ink)}
+.dbtn:focus-visible{outline:2px solid var(--green);outline-offset:1px}
+.dbtn.accent{
+  background:var(--green);border-color:var(--green);color:#fff;
+  box-shadow:0 5px 12px -8px rgba(77,121,29,.95);
+}
+.dbtn.accent:hover{background:#41671a;border-color:#41671a;color:#fff}
+.dbtn.ghost{background:transparent;border-style:dashed;color:var(--sub);box-shadow:none}
+.dbtn.ghost:hover{background:#fff;color:var(--ink2)}
+
+/* ---------- responsive ---------- */
+@media (max-width:1000px){
+  .kpi-value{font-size:25px}
+  .watch-grid{grid-template-columns:1fr}
+  .thead,.trow{grid-template-columns:minmax(0,1.5fr) minmax(0,.82fr) minmax(0,.78fr) minmax(0,.92fr) minmax(0,.86fr) minmax(0,.8fr) minmax(0,.8fr) minmax(0,.66fr) minmax(0,.72fr) minmax(0,.7fr)}
+  .tc,.thead{font-size:11px}
+}
+@media (max-width:900px){
+  .thead{display:none}
+  .tbody{border:0;background:transparent;border-radius:0;gap:8px;overflow:visible;margin-top:0}
+  .trow{
+    grid-template-columns:repeat(3,minmax(0,1fr));
+    gap:9px 8px;padding:11px 12px;
+    border:1px solid var(--line)!important;border-radius:13px;background:#fff;
+    box-shadow:0 1px 2px rgba(60,50,30,.04);
+  }
+  .trow .c-name{grid-column:1/-1;flex-direction:row;align-items:baseline;gap:6px;flex-wrap:wrap;padding-bottom:2px;border-bottom:1px dashed var(--line2);margin-bottom:1px}
+  .trow .c-name strong{font-size:13px}
+  .trow .c-name .sub{font-size:10.5px}
+  .trow .c-hq{display:none}
+  .c-name .sub-hq{display:inline;font-size:10px;color:var(--faint);font-weight:700}
+  .tc{font-size:12px;color:var(--ink)}
+  .tc.num{justify-self:stretch;text-align:left}
+  .tc[data-l]::before{
+    content:attr(data-l);display:block;
+    font-size:9.5px;font-weight:800;color:var(--faint);letter-spacing:.01em;margin-bottom:1px;
+  }
+  .tc .pct{font-size:9.5px}
+  .tc.row-status{grid-column:2/-1;display:flex;align-items:flex-end;justify-content:flex-end;padding-top:1px}
+  .tc.row-status::before{display:none}
+  .toolbar{gap:6px}
+  .search{flex:1 1 100%;order:0}
+  select.sel{flex:0 1 auto;min-width:76px;font-size:12px;padding:8px 24px 8px 10px}
+  .chips{order:3;width:100%;overflow-x:auto;flex-wrap:nowrap;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chips button{flex:0 0 auto}
+  #csvBtn{margin-left:0}
+  .pager{padding-top:12px;justify-content:center}
+  .pager .info{width:100%;text-align:center;margin-bottom:4px}
+}
+@media (min-width:520px) and (max-width:900px){
+  select.sel{flex:0 0 auto}
+  #sortSelect{margin-left:auto}
+}
+@media (max-width:760px){
+  .head-inner{padding:12px 14px 0}
+  main{padding:13px 13px calc(28px + var(--safe))}
+  h1{font-size:18px;white-space:normal}
+  .eyebrow{font-size:10.5px}
+  .brand-mark{width:34px;height:34px;border-radius:11px;font-size:14px}
+  .head-meta{gap:6px;width:100%;justify-content:flex-start}
+  .badge{font-size:10px;padding:3px 8px}
+  .asof{font-size:10.5px}
+  .tabs{margin-top:9px}
+  .period-bar{margin-top:9px;gap:7px}
+  .seg-period{padding:2px}
+  .seg-period button{padding:5px 11px;font-size:12px}
+  .period-note{font-size:10.5px}
+  .period-gap{display:none}
+  .data-actions{width:100%;justify-content:flex-start;gap:4px;margin-top:3px}
+  .dbtn{padding:5px 8px;font-size:10.5px}
+  .dbtn svg{width:11px;height:11px}
+  .rt-legend{gap:4px;margin-bottom:8px}
+  .rt-legend .lg{padding:3px 7px;font-size:10px;gap:4px}
+  .rt-legend .lg i{width:7px;height:7px}
+  .rt-legend .lg-all{padding:3px 8px;font-size:10px}
+  .rt-tip{font-size:10.5px;padding:7px 9px;min-width:124px}
+  .rt-note{font-size:10px}
+  .rt-card{margin-top:9px}
+  .rt-tip.stacked{gap:0 8px}
+  .rt-metrics button{padding:3px 7px;font-size:10.5px}
+  .tab{padding:9px 11px 10px;font-size:13px}
+  .kpi-row{grid-template-columns:1fr 1fr;gap:8px}
+  .kpi{padding:11px 12px 10px;border-radius:14px}
+  .kpi-label{font-size:10.5px;min-height:18px}
+  .kpi-value{font-size:22px}
+  .kpi-value .unit{font-size:12px}
+  .kpi-foot{font-size:10px;gap:5px}
+  .kpi-spark{height:20px}
+  .card{padding:14px 13px 12px;border-radius:15px}
+  .card-head h2{font-size:14px}
+  .card-head{margin-bottom:11px}
+  .hq-row{grid-template-columns:82px minmax(0,1fr) 74px;gap:7px}
+  .hq-name{font-size:11.5px}
+  .hq-val{font-size:11px}
+  .hq-legend{font-size:10px}
+  .watch-grid{gap:9px}
+  .stack{gap:9px;margin-top:9px}
+  .alert-row{grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:10px 11px}
+  .alert-chips{grid-column:1/-1;order:3}
+  .alert-meta{grid-column:2;grid-row:1;justify-content:flex-end}
+  .alert-meta .arrow,.alert-row>.arrow{display:none}
+  .rank-item{grid-template-columns:20px minmax(0,1fr) auto;padding:9px 4px}
+  .rank-item .kpi-spark{display:none}
+  .metrics{grid-template-columns:1fr 1fr}
+  .drawer{
+    top:auto;left:0;right:0;bottom:0;width:100%;height:90dvh;
+    border-radius:20px 20px 0 0;transform:translateY(103%);
+  }
+  .drawer.open{transform:none}
+  .dw-body{padding:12px 13px 16px}
+  .dw-head{padding:13px 14px 11px}
+  .dw-head h2{font-size:16.5px}
+  .dw-actions{padding:10px 13px calc(10px + var(--safe))}
+}
+@media (max-width:360px){
+  .kpi-row{grid-template-columns:1fr}
+  .kpi-value{font-size:24px}
+}
+@media (prefers-reduced-motion:reduce){
+  *{transition-duration:.01ms!important;animation-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+<!--
+  채널 목록은 실제 리스트 300개를 이 파일에 그대로 넣었습니다 (아래 #channel-data).
+  지표(팔로워·조회수·업로드 등)만 화면 확인용 샘플값입니다.
+
+  CSV 업로드 (헤더의 [CSV 업로드]) — 엑셀에서 고친 CSV(UTF-8 · CP949 자동 인식)를 올리면
+  팔로워·조회수·업로드 같은 수치와 일별·주차별·월별 시계열, KPI, 담당별 평균, Top5, 주의 목록,
+  표·드로어를 모두 그 값으로 다시 계산합니다. 빈 양식은 [양식 다운로드] (실제 300개 채널,
+  UTF-8 BOM). 올린 파일은 브라우저(localStorage 'sales-insta-dashboard.csv.v1')에 저장되어
+  새로고침해도 유지되고, [샘플 초기화]로 내장 샘플로 되돌립니다.
+  파일에 없는 칸(예: 팔로워만 올린 경우의 조회수)은 채널별 샘플/추정값을 그대로 씁니다.
+
+  data.json (선택) — 이 파일과 같은 폴더에 두면 샘플 수치 대신 자동으로 읽습니다.
+  { "asOf": "2026-12-15",
+    "channels": [
+      { "branch": "AK PLAZA 광명점", "username": "lgbestshop_akplazagwangmyeong",
+        "handle": "@lgbestshop_akplazagwangmyeong", "manager": "최수영", "region": "백화점",
+        "followers": 48551, "followerDelta7d": 3148,
+        "views7d": 174241, "views30d": 631787, "weeklyUploads": 7, "weeklyTarget": 5,
+        "daysSinceLastUpload": 2, "profileVisits": 7982, "linkClicks": 1404,
+        "saves": 6712, "shares": 2425, "nonFollowerReachPct": 54,
+        "trend": [7 numbers, 7일 조회수], "followerTrend": [7 numbers, 7일 팔로워] }
+    ] }
+  배열만 있어도 됩니다. trend/followerTrend 는 이제 쓰지 않고, 일별(14일)·주차별(8주)·월별(6개월)
+  시계열은 위 수치(followers·followerDelta7d·views7d·weeklyUploads·daysSinceLastUpload·profileVisits·linkClicks)
+  에서 채널별로 자동 계산해 만듭니다. 마지막 7일 합계는 views7d·linkClicks 와 정확히 맞습니다.
+  region(담당)을 빼면 '미지정'으로 들어가고, manager의 '#N/A'·'0'은 '미배정'으로 표기합니다.
+  상태(우수/정상/주의)는 followers·followerDelta7d·daysSinceLastUpload·views7d·weeklyUploads 로 자동 판정합니다.
+-->
+<div class="shell">
+  <header class="shell-head">
+    <div class="head-inner">
+      <div class="head-top">
+        <div class="brand">
+          <div class="brand-mark" aria-hidden="true">인</div>
+          <div>
+            <p class="eyebrow">영업조직 인스타그램 운영</p>
+            <h1>300개 채널 성과 대시보드</h1>
+          </div>
+        </div>
+        <div class="head-meta">
+          <span class="badge" id="sourceBadge"><span class="dot"></span><span id="sourceText">데이터 불러오는 중</span></span>
+          <span class="asof" id="asOfText">—</span>
+        </div>
+      </div>
+      <div class="period-bar">
+        <div class="seg-period" id="periodSwitch" role="group" aria-label="기간 전환">
+          <button type="button" data-period="daily" aria-pressed="false">일별</button>
+          <button type="button" data-period="weekly" class="on" aria-pressed="true">주차별</button>
+          <button type="button" data-period="monthly" aria-pressed="false">월별</button>
+        </div>
+        <span class="period-note" id="periodNote">이번 주 기준</span>
+        <span class="period-gap" aria-hidden="true"></span>
+        <div class="data-actions" id="dataActions" role="group" aria-label="CSV 데이터">
+          <button class="dbtn accent" id="uploadBtn" type="button" title="엑셀에서 고친 CSV 파일 올리기 (UTF-8 · CP949 자동 인식)">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 13.2V4.2m0 0L6.4 7.8M10 4.2l3.6 3.6M4 15.6h12" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            CSV 업로드
+          </button>
+          <button class="dbtn" id="templateBtn" type="button" title="300개 채널이 채워진 업로드 양식 내려받기">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3.6v8.8m0 0 3.4-3.4M10 12.4 6.6 9M4 15.6h12" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            양식 다운로드
+          </button>
+          <button class="dbtn ghost hidden" id="resetBtn" type="button" title="올린 CSV를 지우고 내장 샘플 300개로 되돌립니다">샘플 초기화</button>
+        </div>
+        <input type="file" id="csvFile" accept=".csv,text/csv,text/plain" hidden>
+      </div>
+      <nav class="tabs" role="tablist" aria-label="대시보드 탭">
+        <button class="tab is-active" id="tabWatch" role="tab" aria-selected="true" aria-controls="view-watch" data-tab="watch">주목할 채널</button>
+        <button class="tab" id="tabAll" role="tab" aria-selected="false" aria-controls="view-all" data-tab="all">전체 <span id="tabAllLabel">300</span>개 채널<span class="count" id="tabAllCount">300</span></button>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="kpi-row" id="kpiRow" aria-label="핵심 지표"></section>
+
+    <!-- ============ 주목할 채널 ============ -->
+    <section id="view-watch" class="view" role="tabpanel" aria-labelledby="tabWatch">
+      <article class="card rt-card">
+        <div class="card-head">
+          <h2>담당별 추이 그래프 <span class="tag" id="rtTag">주차별</span></h2>
+          <div class="seg rt-metrics" id="rtSeg" role="group" aria-label="추이 지표 선택">
+            <button type="button" data-rt="views" class="on" aria-pressed="true">조회수</button>
+            <button type="button" data-rt="delta" aria-pressed="false">팔로워 순증</button>
+            <button type="button" data-rt="upload" aria-pressed="false">업로드 이행률</button>
+            <button type="button" data-rt="click" aria-pressed="false">전환 클릭률</button>
+          </div>
+        </div>
+        <div class="rt-legend" id="rtLegend" role="group" aria-label="담당 선택"></div>
+        <div class="rt-wrap" id="rtWrap">
+          <div id="rtChart"></div>
+          <div class="rt-tip" id="rtTip" role="status" aria-live="polite"></div>
+        </div>
+        <p class="rt-note" id="rtNote"></p>
+      </article>
+
+      <div class="watch-grid">
+        <article class="card">
+          <div class="card-head">
+            <h2>담당별 평균 대비 성과 <span class="tag" id="hqTag">주차별</span></h2>
+            <div class="seg" id="hqSeg" role="group" aria-label="비교 지표 선택">
+              <button data-metric="upload" class="on">업로드 이행률</button>
+              <button data-metric="views">평균 조회수</button>
+              <button data-metric="click">전환 클릭률</button>
+            </div>
+          </div>
+          <div class="hq-chart" id="hqChart"></div>
+        </article>
+
+        <article class="card">
+          <div class="card-head">
+            <h2>급상승 Top 5</h2>
+            <span class="hint" id="topHint">이번 주 팔로워 증가율</span>
+          </div>
+          <ol class="rank-list" id="topList"></ol>
+        </article>
+      </div>
+
+      <div class="stack">
+        <article class="card">
+          <div class="card-head">
+            <h2>즉시 관리 필요 <span class="tag" id="alertTag">0</span></h2>
+            <span class="hint" id="alertHint"></span>
+            <span class="spacer"></span>
+            <button class="link-btn" id="alertSeeAll">전체 보기 →</button>
+          </div>
+          <div class="alert-list" id="alertList"></div>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ 전체 300개 ============ -->
+    <section id="view-all" class="view hidden" role="tabpanel" aria-labelledby="tabAll">
+      <article class="card">
+        <div class="toolbar">
+          <label class="search">
+            <svg viewBox="0 0 20 20" fill="none" stroke-width="2" aria-hidden="true"><circle cx="8.6" cy="8.6" r="5.6"></circle><path d="M12.8 12.8 17 17" stroke-linecap="round"></path></svg>
+            <input id="search" type="search" placeholder="지점명 · @아이디 · 담당자 검색" autocomplete="off" enterkeyhint="search">
+          </label>
+          <select class="sel" id="hqFilter" aria-label="담당 필터"></select>
+          <select class="sel" id="managerFilter" aria-label="담당자 필터"></select>
+          <button class="btn" id="csvBtn" type="button" title="지금 표를 CSV로 저장">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 3v9m0 0 3.4-3.4M10 12 6.6 8.6M4 15.4h12" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+            CSV
+          </button>
+          <div class="chips" id="statusChips" role="group" aria-label="상태 필터">
+            <button data-status="all" class="on">전체<span class="n" id="nAll">0</span></button>
+            <button data-status="top">우수<span class="n" id="nTop">0</span></button>
+            <button data-status="normal">정상<span class="n" id="nNormal">0</span></button>
+            <button data-status="alert">주의/미업로드<span class="n" id="nAlert">0</span></button>
+          </div>
+          <select class="sel" id="sortSelect" aria-label="정렬 기준"></select>
+        </div>
+        <p class="result-line" id="resultLine"></p>
+        <div class="table">
+          <div class="thead" id="thead"></div>
+          <div class="tbody" id="tbody"></div>
+        </div>
+        <div class="pager" id="pager"></div>
+      </article>
+    </section>
+
+    <p class="foot-note" id="footNote">
+      <b>실제 채널 300개 반영 · 수치는 샘플</b> · 지점명·@아이디·담당·담당자는 전달받은 실제 리스트 그대로이고, 팔로워·조회수·업로드 같은 수치는 화면 확인용 샘플입니다 (data.json 연동 준비됨). 같은 폴더에 <b>data.json</b>을 올리면 수치가 실제 값으로 바뀝니다.
+    </p>
+  </main>
+</div>
+
+<div class="drawer-backdrop" id="backdrop"></div>
+<aside class="drawer" id="drawer" role="dialog" aria-modal="true" aria-hidden="true" aria-label="채널 상세">
+  <div id="drawerBody" style="display:contents"></div>
+</aside>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<noscript><p style="padding:20px;font-weight:700">이 대시보드는 자바스크립트가 필요합니다.</p></noscript>
+<script id="channel-data">
+/* ===== 실제 채널 리스트 300개 (2026-12-15 전달받은 channels_template.csv) =====
+   원본 열: username, display_name, region, category, manager  (CP949)
+   아래는 [username, display_name, region, manager] 순서. category 는 300개 모두 '가전'.
+   manager 의 '#N/A' · '0' 은 사람이 없어서 '미배정' 으로 표기. */
+window.CHANNEL_LIST = [
+["lgbestshop_3hogwangjang","3호광장점","서부담당","이민섭"],
+["lgbestshop_akplazagwangmyeong","AK PLAZA 광명점","백화점","최수영"],
+["lgbestshop_akplazabundang","AK PLAZA 분당점","백화점","최수영"],
+["lgbestshop_akplazasuwon","AK PLAZA 수원점","백화점","최수영"],
+["lgbestshop_akplazawonju","AK PLAZA 원주점","백화점","최수영"],
+["lgbestshop_akplazapyeongtaek","AK PLAZA 평택점","백화점","최수영"],
+["lgbestshop_lgeflagshipd5","LG전자 플래그십 D5","강남담당","오경민"],
+["lgbestshop_gaya","가야점","경남담당","조영중"],
+["lg_bestshop_gajwaseoknam","가좌석남점","경인담당","최수영"],
+["lgbestshop_ganseok","간석점","경인담당","최수영"],
+["lgbestshop_gangdong_offi","강동본점","강남담당","이민섭"],
+["lgbestshop_gangneung","강릉본점","경원담당","이민섭"],
+["lgbestshop_gangneungokcheon","강릉옥천점","경원담당","이민섭"],
+["lgbestshop_gangbuk","강북본점","경원담당","이민섭"],
+["lgbestshop_kangseo","강서본점","강남담당","이민섭"],
+["lgbestshop_ganghwa","강화점","경인담당","최수영"],
+["lgbestshop_galleriagwanggyo","갤러리아 광교점","백화점","최수영"],
+["lgbestshop_galleriawest","갤러리아 명품관 WEST점","백화점","최수영"],
+["lgbestshop_galleriacentercity","갤러리아 센터시티점","백화점","최수영"],
+["lgbestshop_galleriajinju","갤러리아 진주점","백화점","최수영"],
+["lgbestshop_galleriatimeworld","갤러리아 타임월드점","백화점","최수영"],
+["lgbestshop_geoje","거제점","경남담당","조영중"],
+["lg_bestshop_geomdan","검단본점","경인담당","최수영"],
+["lgbestshop_gyeongju","경주점","경북담당","조영중"],
+["lgbestshop_gyeonghwa","경화점","경남담당","조영중"],
+["lgbestshop_gyeyang","계양본점","경인담당","최수영"],
+["lgbestshop_godeok","고덕점","강남담당","이민섭"],
+["lgbestshop_gojan","고잔점","중부담당","조영중"],
+["lgbestshop_gongju","공주점","서부담당","이민섭"],
+["lgbestshop_gwanak","관악점","강남담당","이민섭"],
+["lgbestshop_gwanjeo","관저점","서부담당","이민섭"],
+["lgbestshop_gwanggyo","광교점","중부담당","조영중"],
+["lgbestshop_gwangsan","광산본점","서부담당","이민섭"],
+["lgbestshop_gwangyangjungma","광양중마점","서부담당","이민섭"],
+["lgbestshop_gwangjin","광진본점","경원담당","이민섭"],
+["lgbestshop_gwangjinstar","광진스타점","경원담당","이민섭"],
+["lgbestshop_goejeong","괴정점","경남담당","조영중"],
+["lgbestshop_guro","구로본점","강남담당","이민섭"],
+["lgbestshop_guristation","구리본점","경원담당","이민섭"],
+["lgbestshop_gumi","구미본점","경북담당","조영중"],
+["lgbestshop_gunsangyeongam","군산경암점","서부담당","이민섭"],
+["lgbestshop_gunsan","군산본점","서부담당","이민섭"],
+["lgbestshop_geumo","금오본점","경원담당","이민섭"],
+["lgbestshop_geumjeong","금정점","경남담당","조영중"],
+["lgbestshop_geumcheon","금천본점","강남담당","이민섭"],
+["lgbestshop_gimcheon","김천점","경북담당","조영중"],
+["lgbestshop_gimpo_gurae","김포구래점","경인담당","최수영"],
+["lgbestshop_gimhaenaedong","김해내동점","경남담당","조영중"],
+["lgbestshop_gimhae","김해본점","경남담당","조영중"],
+["lgbestshop_naju","나주점","서부담당","이민섭"],
+["lgbestshop_namgwangju","남광주점","서부담당","이민섭"],
+["lgbestshop_namdongguoffice","남동구청점","경인담당","최수영"],
+["lgbestshop_namsuwonbon","남수원점","중부담당","조영중"],
+["lgbestshop_namwon","남원점","서부담당","이민섭"],
+["lgbestshop_namweonju","남원주점","경원담당","이민섭"],
+["lgbestshop_namcheongju","남청주본점","중부담당","조영중"],
+["lgbestshop_nampyeongtaek","남평택점","중부담당","조영중"],
+["lgbestshop_naeseo","내서점","경남담당","조영중"],
+["lgbestshop_nowonbon","노원본점","경원담당","이민섭"],
+["lgbestshop_nonsan","논산점","서부담당","이민섭"],
+["lgbestshop_dangye","단계점","경원담당","이민섭"],
+["lgbestshop_dangu","단구점","경원담당","이민섭"],
+["lgbestshop_dalseo","달서본점","경북담당","조영중"],
+["lgbestshop_dangjin","당진점","중부담당","조영중"],
+["lgbestshop_daebaekplaza","대백 프라자점","백화점","최수영"],
+["lgbestshop_daeyeon","대연점","경남담당","조영중"],
+["lgbestshop_daejeon","대전본점","서부담당","이민섭"],
+["lgbestshop_daechi","대치본점","강남담당","이민섭"],
+["lgbestshop_daehwa","대화점","경인담당","최수영"],
+["lgbestshop_deokgye","덕계점","경남담당","조영중"],
+["lgbestshop_duckyang","덕양본점","경인담당","최수영"],
+["lgbestshop_deogyeon","덕연점","서부담당","이민섭"],
+["lgbestshop_deokjin_offi","덕진점","서부담당","이민섭"],
+["lgbestshop_deokcheon","덕천점","경남담당","조영중"],
+["lgbestshop_ikeagoyang","이케아 고양점","경인담당","최수영"],
+["lgbestshop_donggwangju","동광주점","서부담당","이민섭"],
+["lgbestshop_donggyo","동교점","경원담당","이민섭"],
+["lgbestshop_dongdaejeon","동대전본점","서부담당","이민섭"],
+["lgbestshop_dongducheon","동두천점","경원담당","이민섭"],
+["lgbestshop_dongrae","동래본점","경남담당","조영중"],
+["lgbestshop_dongulsan","동울산점","경북담당","조영중"],
+["lgbestshop_sindongtan1","동탄1신도시점","중부담당","조영중"],
+["lgbestshop_dongtan","동탄점","중부담당","조영중"],
+["lgbestshop_donghae","동해점","경원담당","이민섭"],
+["lgbestshop_lottegangnam","롯데 강남점","백화점","최수영"],
+["lgbestshop_lottegwanak_offi","롯데 관악점","백화점","최수영"],
+["lgbestshop_lottegwangbok","롯데 광복점","백화점","최수영"],
+["lgbestshop_lotteguri","롯데 구리점","백화점","최수영"],
+["lgbestshop_lottegimpogonghang","롯데 김포공항점","백화점","최수영"],
+["lgbestshop_lottenowon","롯데 노원점","백화점","최수영"],
+["lgbestshop_lottedaegu_offi","롯데 대구점","백화점","최수영"],
+["lgbestshop_lottedaejeon","롯데 대전점","백화점","최수영"],
+["lgbestshop_lottedongrae","롯데 동래점","백화점","최수영"],
+["lgbestshop_lottedongtan","롯데 동탄점","백화점","최수영"],
+["lgbestshop_lottemaisonbusan","롯데 메종 동부산점","경남담당","조영중"],
+["lgbestshop_lottemia","롯데 미아점","백화점","최수영"],
+["lgbestshop_lottebon","롯데 본점","백화점","최수영"],
+["lgbestshop_lottebusan","롯데 부산점","백화점","최수영"],
+["lgbestshop_lottesangin","롯데 상인점","백화점","최수영"],
+["lgbestshop_lottecentum","롯데 센텀점","백화점","최수영"],
+["lgbestshop_lottestar","롯데 스타점","백화점","최수영"],
+["lgbestshop_lotteyeongdeungpo","롯데 영등포점","백화점","최수영"],
+["lgbestshop_lotteulsan","롯데 울산점","백화점","최수영"],
+["lgbestshop_lotteincheon","롯데 인천점","백화점","최수영"],
+["lgbestshop_lotteilsan","롯데 일산점","백화점","최수영"],
+["lgbestshop_lottejamsil","롯데 잠실점","백화점","최수영"],
+["lgbestshop_lottejeonju","롯데 전주점","백화점","최수영"],
+["lgbestshop_lottejungdong","롯데 중동점","백화점","최수영"],
+["lgbestshop_lottechangwon","롯데 창원점","백화점","최수영"],
+["lgbestshop_lottecheongnyangni","롯데 청량리점","백화점","최수영"],
+["lgbestshop_lottetimevillas","롯데 타임빌라스점","백화점","최수영"],
+["lgbestshop_lottepyeongchon","롯데 평촌점","백화점","최수영"],
+["lgbestshop_lottepohang","롯데 포항점","백화점","최수영"],
+["lgbestshop_masan_","마산본점","경남담당","조영중"],
+["lgbestshop_mapo","마포점","경원담당","이민섭"],
+["lgbestshop_myeonggok","명곡점","경남담당","조영중"],
+["lgbestshop_myeongji","명지점","경남담당","조영중"],
+["lgbestshop_moran","모란점","강남담당","이민섭"],
+["lgbestshop_mokdong","목동점","강남담당","이민섭"],
+["lgbestshop_mokposangdong","목포상동본점","서부담당","이민섭"],
+["lgbestshop_mungyeong","문경점","경북담당","조영중"],
+["lgbestshop_munrae","문래점","강남담당","이민섭"],
+["lgbestshop_munjeong","문정본점","강남담당","이민섭"],
+["lgbestshop_misa","미사본점","강남담당","이민섭"],
+["lgbestshop_miasageori","미아사거리점","경원담당","이민섭"],
+["lgbestshop_banpo","반포점","강남담당","이민섭"],
+["lgbestshop_baekseok","백석점","경인담당","최수영"],
+["lgbestshop_beomeo","범어점","경북담당","조영중"],
+["lgbestshop_byeollae","별내점","경원담당","이민섭"],
+["lgbestshop_bongcheon","봉천센트럴점","강남담당","이민섭"],
+["lgbestshop_busan","부산본점","경남담당","조영중"],
+["lgbestshop_busanyeonje","부산연제본점","경남담당","조영중"],
+["lgbestshop_busanjungang","부산중앙점","경남담당","조영중"],
+["lgbestshop_bupyeongguceong","부평구청점","경인담당","최수영"],
+["lgbestshop_bukdaegu","북대구본점","경북담당","조영중"],
+["lgbestshop_bukdaejeon","북대전점","서부담당","이민섭"],
+["lgebestshop_bukulsan","북울산본점","경북담당","조영중"],
+["lgbestshop_bukcheonan","북천안본점","중부담당","조영중"],
+["lgbestshop_bukpohang","북포항본점","경북담당","조영중"],
+["lgbestshop_bundang","분당본점","강남담당","이민섭"],
+["lgbestshop_bulgwang","불광본점","경원담당","이민섭"],
+["lgbestshop_bisan","비산점","경인담당","최수영"],
+["lgbestshop_sasang","사상본점","경남담당","조영중"],
+["lgbestshop_sacheon","사천점","경남담당","조영중"],
+["lgbestshop_starfieldcheongju","스타필드 청주점","중부담당","미배정"],
+["lgbestshop_sanbon","산본점","경인담당","최수영"],
+["lgbestshop_samsong","삼송본점","경인담당","최수영"],
+["lgbestshop_samcheok","삼척점","경원담당","이민섭"],
+["lgbestshop_samcheonpo","삼천포점","경남담당","조영중"],
+["lgbestshop_sanggye","상계점","경원담당","이민섭"],
+["lgbestshop_sangnam","상남본점","경남담당","조영중"],
+["lgbestshop_sangdo","상도점","강남담당","이민섭"],
+["lgbestshop_sangnoksu","상록수점","중부담당","조영중"],
+["lgbestshop_sangju_offi","상주점","경북담당","조영중"],
+["lgbestshop_seogyeongju","서경주점","경북담당","조영중"],
+["lgbestshop_seogwangju","서광주본점","서부담당","이민섭"],
+["lgbestshop_seogwipo","서귀포점","경북담당","조영중"],
+["lgbestshop_seodaegu","서대구본점","경북담당","조영중"],
+["lgbestshop_seodaejeon","서대전점","서부담당","이민섭"],
+["lgbestshop_seosanyecheon","서산점","중부담당","조영중"],
+["lgbestshop_seoansan","서안산본점","중부담당","조영중"],
+["lgbestshop_seoulyangpyeong220","서울양평220점","강남담당","이민섭"],
+["lgbestshop_seojeonju","서전주점","서부담당","이민섭"],
+["lgbestshop_seocheongju","서청주점","중부담당","조영중"],
+["lgbestshop_seocho","서초본점","강남담당","이민섭"],
+["lgbestshop_sejongbon","세종본점","서부담당","이민섭"],
+["lgbestshop_centum","센텀점","경남담당","조영중"],
+["lgbestshop_soha","광명소하점","강남담당","이민섭"],
+["lgbestshop_sokcho","속초점","경원담당","이민섭"],
+["lgbestshop_songdob","송도본점","경인담당","최수영"],
+["lgbestshop_songu","송우점","경원담당","이민섭"],
+["lgbestshop_songpa","송파점","강남담당","이민섭"],
+["lgbestshop_songhyeon","송현점","경북담당","조영중"],
+["lgbestshop_suwan","수완점","서부담당","이민섭"],
+["lgbestshop_suwon","수원본점","중부담당","조영중"],
+["lgbestshop_suji","수지점","강남담당","이민섭"],
+["lgbestshop_sunceon","순천본점","서부담당","이민섭"],
+["lgbestshop_starfieldunjeong","스타필드 운정점","경인담당","최수영"],
+["lgbestshop_sihwa","시화점","경인담당","최수영"],
+["lgbestshop_siheungoutlet","시흥아울렛점","경인담당","최수영"],
+["lgbestshop_shinsegaeartscience","신세계 Art & Science점","백화점","최수영"],
+["lgbestshop_shinsegaegangnam","신세계 강남점","백화점","최수영"],
+["lgbestshop_shinsegaegwangju","신세계 광주점","백화점","최수영"],
+["lgbestshop_shinsegaegimhae","신세계 김해점","백화점","최수영"],
+["lgbestshop_shinsegaedaegu","신세계 대구점","백화점","최수영"],
+["lgbestshop_shinsegaemasan","신세계 마산점","백화점","최수영"],
+["lgbestshop_shinsegaemain","신세계 본점","백화점","최수영"],
+["lgbestshop_ssgbusanoutlet","신세계 부산 아울렛점","경남담당","조영중"],
+["lgbestshop_shinsegaesouthcity","신세계 사우스시티점","백화점","최수영"],
+["lgbestshop_shinsegaecentum","신세계 센텀점","백화점","최수영"],
+["lgbestshop_shinsegaeuijeongbu","신세계 의정부점","백화점","최수영"],
+["lgbestshop_ssgcheonanasan","신세계 천안아산점","백화점","최수영"],
+["lgbestshop_shinsegaetimesquare","신세계 타임스퀘어점","백화점","최수영"],
+["lgbestshop_shinsegaehanam","신세계 하남점","백화점","최수영"],
+["lgbestshop_ssangmun","쌍문본점","경원담당","이민섭"],
+["lgbestshop_asan","아산본점","중부담당","조영중"],
+["lgbestshop_andong","안동본점","경북담당","조영중"],
+["lgbestshop_anseong","안성점","중부담당","조영중"],
+["lgbestshop_anyang","안양점","경인담당","최수영"],
+["lgbestshop_yangsan","양산본점","경남담당","조영중"],
+["lgbestshop_yangsancity_","양산시티점","경남담당","조영중"],
+["lgbestshop_yangju","양주점","경원담당","이민섭"],
+["lgbestshop_yangcheon","양천점","강남담당","이민섭"],
+["lgbestshop_eonyang","언양점","경북담당","조영중"],
+["lgbestshop_yeosu","여수점","서부담당","이민섭"],
+["lgbestshop_yeocheon_offi","여천점","서부담당","이민섭"],
+["lgbestshop_yeonsu_offi","연수점","경인담당","최수영"],
+["lgbestshop_yeomri","염리점","경원담당","이민섭"],
+["lgbestshop_yeongdo","영도점","경남담당","조영중"],
+["lgbestshop_yeongju","영주점","경북담당","조영중"],
+["lgbestshop_yeongtong","영통점","중부담당","조영중"],
+["lgbestshop_yesancity","예산시티점","중부담당","조영중"],
+["lgbestshop_osan","오산본점","중부담당","조영중"],
+["lgbestshop_ojeong","오정점","경인담당","최수영"],
+["lgbestshop_dongdaemun","동대문점","경원담당","이민섭"],
+["lgbestshop_yongbong","용봉점","서부담당","이민섭"],
+["lgbestshop_yongwon","용원점","경남담당","조영중"],
+["lgbestshop_yongingiheung","용인기흥점","중부담당","조영중"],
+["lgbestshop_yongincheoin","용인처인본점","중부담당","조영중"],
+["lgbestshop_unjeong","운정본점","경인담당","최수영"],
+["lgbestshop_ulsandaldong","울산달동점","경북담당","조영중"],
+["lgbestshop_ulsan","울산본점","경북담당","조영중"],
+["lgbestshop_ulsanjunggu","울산중구점","경북담당","조영중"],
+["lgbestshop_wondae","원대점","서부담당","이민섭"],
+["lgbestshop_yuseongspa","유성온천점","서부담당","이민섭"],
+["lgbestshop_yullyang","율량점","중부담당","조영중"],
+["lgbestshop_yulha","율하점","경북담당","조영중"],
+["lgbestshop_eungye","은계점","경인담당","최수영"],
+["lgbestshop_eunpyeong","은평점","경원담당","이민섭"],
+["lgbestshop_uiwang","의왕점","경인담당","최수영"],
+["lgbestshop_uijeongbu","의정부점","경원담당","이민섭"],
+["lgbestshop_ido","이도본점","경북담당","조영중"],
+["lgbestshop_isu","이수점","강남담당","이민섭"],
+["lgbestshop_icheon","이천본점","중부담당","조영중"],
+["lgbestshop_icheonjungri","이천 중리점","중부담당","조영중"],
+["lgbestshop_ikeagwangmyeong","이케아 광명점","강남담당","이민섭"],
+["lgbestshop_iksan","익산점","서부담당","이민섭"],
+["lgbestshop_indong","인동점","경북담당","조영중"],
+["lgbestshop_incheon_offi","인천본점","경인담당","최수영"],
+["lgbestshop_inhu","인후점","서부담당","이민섭"],
+["lgbestshop_ilsan","일산본점","경인담당","최수영"],
+["lgbestshop_jangrim","장림점","경남담당","조영중"],
+["lgbestshop_jeonju","전주본점","서부담당","이민섭"],
+["lgbestshop_jeonjusongceon","전주송천본점","서부담당","이민섭"],
+["lgbestshop_jeonggwan","정관점","경남담당","조영중"],
+["lgbestshop_jeongeup","정읍점","서부담당","이민섭"],
+["lgbestshop_jeongjasageori","정자사거리점","중부담당","조영중"],
+["lgbestshop_jeju","제주본점","경북담당","조영중"],
+["lgbestshop_jecheoncheongjeon","제천청전점","경원담당","이민섭"],
+["lgbestshop_jukjeon","죽전본점","강남담당","이민섭"],
+["lgbestshop_jungdong","중동본점","경인담당","최수영"],
+["lgbestshop_jungrang","중랑점","경원담당","이민섭"],
+["lgbestshop_jinyeong","진영점","경남담당","조영중"],
+["lgbestshop_jinwol","진월점","서부담당","이민섭"],
+["lgbestshop_jinjeoponam","진접오남점","경원담당","이민섭"],
+["lgbestshop_jinjuseong","진주성점","경남담당","조영중"],
+["lgbestshop_jinjucityhall","진주시청점","경남담당","조영중"],
+["lgbestshop_jincheonjungang_","진천중앙점","중부담당","조영중"],
+["lgbestshop_changwoncity","창원시티점","경남담당","조영중"],
+["lgbestshop_cheomdan","첨단점","서부담당","이민섭"],
+["lgbestshop_cheongna","청라점","경인담당","최수영"],
+["lgbestshop_chuncheon","춘천본점","경원담당","이민섭"],
+["lgbestshop_chuncheontoegye","춘천퇴계점","경원담당","이민섭"],
+["lgbestshop_chungnyeolsa","충렬사점","경남담당","조영중"],
+["lgbestshop_chungju","충주본점","경원담당","이민섭"],
+["lgbestshop_cilgok","칠곡점","경북담당","조영중"],
+["lgbestshop_tongyeong","통영점","경남담당","조영중"],
+["lgbestshop_panam","판암점","서부담당","이민섭"],
+["lgbestshop_pyeongnae","평내점","경원담당","이민섭"],
+["lgbestshop_pyeongchon","평촌본점","경인담당","최수영"],
+["lgbestshop_pyeongtaekgodeok","평택고덕점","중부담당","조영중"],
+["lgebestshop_pyeongtaek","평택본점","중부담당","조영중"],
+["lgbestshop_pohang_offi","포항본점","경북담당","조영중"],
+["lgbestshop_pungmu","풍무점","경인담당","최수영"],
+["lgbestshop_hadan","하단점","경남담당","조영중"],
+["lgbestshop_hadang","하당점","서부담당","이민섭"],
+["lgbestshop_happo","합포점","경남담당","조영중"],
+["lgbestshop_haenam","해남점","서부담당","이민섭"],
+["lgbestshop_haeundae","해운대점","경남담당","조영중"],
+["lgbestshop_hyundaidaegu","현대 대구점","백화점","최수영"],
+["lgbestshop_hyundaidonggu","현대 동구점","백화점","미배정"],
+["lgbestshop_hyundaimokdong","현대 목동점","백화점","최수영"],
+["lgbestshop_hyundaimuyeok","현대 무역점","백화점","최수영"],
+["lgbestshop_hyundaimia","현대 미아점","백화점","최수영"],
+["lgbestshop_hyundaimain","현대 본점","백화점","최수영"],
+["lgbestshop_hyundaiseoul","현대 서울점","백화점","최수영"],
+["lgbestshop_hyundaisinchon","현대 신촌점","백화점","최수영"],
+["lgbestshop_hyundaiulsan","현대 울산점","백화점","최수영"],
+["lgbestshop_hyundaijungdong","현대 중동점","백화점","최수영"],
+["lgbestshop_hyundaicheonho","현대 천호점","백화점","최수영"],
+["lgbestshop_hyundaichungcheong","현대 충청점","백화점","최수영"],
+["lgbestshop_hyundaikintex","현대 킨텍스점","백화점","최수영"],
+["lgbestshop_hyundaipangyo","현대 판교점","백화점","최수영"],
+["lgbestshop_hogye","호계점","경북담당","조영중"],
+["lgbestshop_hwamyeong","화명점","경남담당","조영중"],
+["lgbestshop_hwaseongbalan","화성발안점","중부담당","조영중"],
+["lgbestshop_hwaseongbyeongjeom","화성병점점","중부담당","조영중"],
+["lgbestshop_hwaseongbongdam","화성봉담점","중부담당","조영중"],
+["lgbestshop_hwanggeum","황금본점","경북담당","조영중"],
+["lgbestshop_michuhol","미추홀점","경인담당","최수영"]
+];
+</script>
+<script id="data-core">
+/* =========================================================
+   DataCore — 영업조직 인스타그램 판매 채널 데이터 (순수 로직)
+   - 실제 채널 300개(window.CHANNEL_LIST)를 그대로 사용
+   - 지표(팔로워·조회수·업로드 등)는 채널별 고정 시드로 만든 샘플값
+   - 같은 폴더에 data.json 을 올리면 실제 수치로 전환
+   ========================================================= */
+(function (root) {
+  'use strict';
+
+  var AS_OF = '2026-12-15';
+  var UNASSIGNED = '미배정';
+
+  /* 실제 담당 8개 — 채널 리스트의 region 값과 같은 이름 */
+  var REGIONS = [
+    { name: '백화점', factor: 1.10 },
+    { name: '강남담당', factor: 1.06 },
+    { name: '경인담당', factor: 1.00 },
+    { name: '서부담당', factor: 0.98 },
+    { name: '중부담당', factor: 0.95 },
+    { name: '경원담당', factor: 0.93 },
+    { name: '경북담당', factor: 0.91 },
+    { name: '경남담당', factor: 0.94 }
+  ];
+  var REGION_FACTOR = {};
+  REGIONS.forEach(function (r) { REGION_FACTOR[r.name] = r.factor; });
+
+  function mulberry32(a) {
+    return function () {
+      a |= 0; a = a + 0x6D2B79F5 | 0;
+      var t = Math.imul(a ^ a >>> 15, 1 | a);
+      t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+      return ((t ^ t >>> 14) >>> 0) / 4294967296;
+    };
+  }
+
+  /* 문자열 → 32bit 해시. 채널마다 늘 같은 값이 나오게 하는 시드 */
+  function hash32(str) {
+    var h = 0x811c9dc5, i;
+    str = String(str || '');
+    for (i = 0; i < str.length; i++) {
+      h ^= str.charCodeAt(i);
+      h = Math.imul(h, 0x01000193);
+    }
+    return h >>> 0;
+  }
+
+  /* total 을 sizes 비율대로 나눈 정수 배분 (최대잔여법) */
+  function spread(total, sizes) {
+    var sum = sizes.reduce(function (a, b) { return a + b; }, 0) || 1;
+    var raw = sizes.map(function (s) { return total * s / sum; });
+    var out = raw.map(function (v) { return Math.floor(v); });
+    var left = total - out.reduce(function (a, b) { return a + b; }, 0);
+    var order = raw.map(function (v, i) { return i; }).sort(function (a, b) {
+      return (raw[b] - Math.floor(raw[b])) - (raw[a] - Math.floor(raw[a])) || a - b;
+    });
+    for (var k = 0; k < order.length && left > 0; k++) { out[order[k]]++; left--; }
+    return out;
+  }
+
+  /* 담당자 값 정리 — '#N/A'·'0'·빈칸은 미배정 */
+  function cleanManager(m) {
+    var s = String(m == null ? '' : m).trim();
+    if (!s || s === '0' || s === '#N/A' || s === 'N/A' || s === '-') return UNASSIGNED;
+    return s;
+  }
+
+  /* 내장된 실제 채널 리스트 */
+  function embedded() {
+    var raw = (root && root.CHANNEL_LIST) || [];
+    return raw.map(function (r) {
+      return {
+        username: String(r[0] || '').trim(),
+        name: String(r[1] || '').trim(),
+        region: String(r[2] || '').trim(),
+        manager: String(r[3] || '').trim()
+      };
+    });
+  }
+
+  /* 상태 판정 — 샘플/외부 데이터 모두 같은 규칙 */
+  function statusOf(c) {
+    var followers = +c.followers || 0;
+    var delta = +c.followerDelta7d || 0;
+    var prev = followers - delta;
+    var deltaPct = prev > 0 ? delta / prev : 0;
+    var days = +c.daysSinceLastUpload || 0;
+    var views = +c.views7d || 0;
+    var vpf = followers > 0 ? views / followers : 0;
+    var reasons = [];
+
+    if (days >= 7) reasons.push('미업로드');
+    if (deltaPct <= -0.012) reasons.push('팔로워 급감');
+    if (vpf < 0.28) reasons.push('조회수 저조');
+    if (reasons.length) return { status: 'alert', reasons: reasons };
+
+    var target = +c.weeklyTarget || 0;
+    var uploads = +c.weeklyUploads || 0;
+    var rate = target > 0 ? uploads / target : 0;
+    var visits = +c.profileVisits || 0;
+    var clicks = +c.linkClicks || 0;
+    var clickRate = visits > 0 ? clicks / visits : 0;
+
+    if (rate >= 1 && deltaPct >= 0.012 && clickRate >= 0.09 && vpf >= 0.8) {
+      return { status: 'top', reasons: ['우수'] };
+    }
+    return { status: 'normal', reasons: [] };
+  }
+
+  function build(opts) {
+    opts = opts || {};
+    var src = (opts.channels && opts.channels.length) ? opts.channels : embedded();
+    var clamp = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
+
+    /* 1) 실제 채널 정리 — 아이디 · 지점명 · 담당 · 담당자 */
+    var list = src.map(function (r, i) {
+      var region = String(r.region || r.hq || '미지정').trim();
+      return {
+        i: i,
+        username: String(r.username || '').trim(),
+        branch: String(r.name || r.branch || ('채널 ' + (i + 1))).trim(),
+        manager: cleanManager(r.manager),
+        region: region,
+        hq: region,
+        factor: REGION_FACTOR[region] || 0.95
+      };
+    });
+
+    /* 2) 담당별 등급 배분 — 우수 14% · 주의 10.7% (채널 해시 순으로 고정) */
+    var names = [];
+    list.forEach(function (c) { if (names.indexOf(c.region) < 0) names.push(c.region); });
+    var sizes = names.map(function (n) {
+      return list.filter(function (c) { return c.region === n; }).length;
+    });
+    var topQ = spread(Math.round(list.length * 0.14), sizes);
+    var alertQ = spread(Math.round(list.length * 0.107), sizes);
+    var tier = {};
+    names.forEach(function (n, ni) {
+      list.filter(function (c) { return c.region === n; })
+        .sort(function (a, b) { return hash32(a.username + '|tier') - hash32(b.username + '|tier'); })
+        .forEach(function (c, k) {
+          tier[c.i] = k < topQ[ni] ? 'top' : (k < topQ[ni] + alertQ[ni] ? 'alert' : 'normal');
+        });
+    });
+
+    /* 3) 7일 추이 생성기 */
+    function makeTrend(total, slopePct, g) {
+      var slope = clamp(slopePct * 3.2, -0.34, 0.34);
+      var w = [], d;
+      for (d = 0; d < 7; d++) w.push(Math.max(0.12, 1 + slope * (d - 3) + g() * 0.09));
+      var sum = w.reduce(function (a, b) { return a + b; }, 0);
+      return w.map(function (v) { return Math.max(1, Math.round(total * v / sum)); });
+    }
+    function makeFollowerTrend(current, delta, g) {
+      var start = current - delta, out = [], d;
+      for (d = 0; d < 7; d++) {
+        var t = d / 6;
+        var eased = t * t * (3 - 2 * t);
+        out.push(Math.round(start + (current - start) * eased + (g() - 0.5) * Math.max(2, current * 0.0018)));
+      }
+      out[6] = current;
+      return out;
+    }
+
+    /* 4) 채널별 지표 — 아이디 해시로 고정된 샘플값 */
+    var channels = list.map(function (c) {
+      var r = mulberry32(hash32(c.username + '|metrics') ^ 0x9e3779b9);
+      var rnd = function (a, b) { return a + (b - a) * r(); };
+      var rint = function (a, b) { return Math.floor(a + (b - a + 1) * r()); };
+      var gauss = function () {
+        var u = 0, v = 0;
+        while (u === 0) u = r();
+        while (v === 0) v = r();
+        return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+      };
+      var f = c.factor;
+      var base = clamp(Math.round(Math.exp(8.0 + gauss() * 0.92) * Math.pow(f, 2.6)), 360, 44000);
+      var followers, target, uploads, daysSince, deltaPct, viewsRatio,
+          profileRate, clickRate, saveRate, shareRate, nonFollower;
+      var t = tier[c.i] || 'normal';
+
+      if (t === 'top') {
+        followers = clamp(base * rnd(1.5, 2.8), 4800, 68000);
+        target = r() < 0.5 ? 3 : 5;
+        uploads = clamp(Math.round(target * rnd(1.0, 1.35) * (0.45 + f * 0.6)), target, 7);
+        daysSince = rint(0, 2);
+        deltaPct = rnd(0.018, 0.065);
+        viewsRatio = clamp(rnd(1.7, 4.4) * f, 0.9, 5.4);
+        profileRate = rnd(0.030, 0.060) * Math.pow(f, 0.5);
+        clickRate = rnd(0.09, 0.20) * (0.7 + f * 0.35);
+        saveRate = rnd(0.020, 0.050);
+        shareRate = rnd(0.006, 0.018);
+        nonFollower = rnd(40, 72);
+      } else if (t === 'alert') {
+        var kind = r() < 0.5 ? 'upload' : (r() < 0.55 ? 'drop' : 'views');
+        followers = clamp(base * rnd(0.40, 1.15), 320, 26000);
+        target = r() < 0.78 ? 3 : 5;
+        if (kind === 'upload') {
+          uploads = r() < 0.68 ? 0 : 1;
+          daysSince = rint(8, 26);
+          deltaPct = rnd(-0.022, 0.004);
+          viewsRatio = rnd(0.18, 0.55);
+        } else if (kind === 'drop') {
+          uploads = r() < 0.5 ? 1 : 2;
+          daysSince = rint(2, 6);
+          deltaPct = rnd(-0.075, -0.020);
+          viewsRatio = rnd(0.40, 1.20);
+        } else {
+          uploads = r() < 0.6 ? 1 : 2;
+          daysSince = rint(2, 6);
+          deltaPct = rnd(-0.012, 0.004);
+          viewsRatio = rnd(0.06, 0.20);
+        }
+        profileRate = rnd(0.008, 0.030);
+        clickRate = rnd(0.010, 0.050);
+        saveRate = rnd(0.004, 0.020);
+        shareRate = rnd(0.001, 0.006);
+        nonFollower = rnd(12, 38);
+      } else {
+        followers = base;
+        target = r() < 0.55 ? 3 : 4;
+        uploads = clamp(Math.round(target * rnd(0.62, 1.0) * (0.25 + f * 0.75)), 1, target);
+        daysSince = rint(1, 6);
+        deltaPct = rnd(-0.008, 0.024);
+        viewsRatio = clamp(rnd(0.45, 2.2) * f, 0.35, 3.2);
+        profileRate = rnd(0.016, 0.045) * Math.pow(f, 0.5);
+        clickRate = rnd(0.045, 0.120) * (0.7 + f * 0.35);
+        saveRate = rnd(0.008, 0.030);
+        shareRate = rnd(0.002, 0.010);
+        nonFollower = rnd(22, 62);
+      }
+
+      followers = Math.round(followers);
+      var views7d = Math.max(20, Math.round(followers * viewsRatio));
+      var profileVisits = Math.max(1, Math.round(views7d * profileRate));
+      var linkClicks = Math.round(profileVisits * clickRate);
+      var followerDelta7d = Math.round(followers * deltaPct);
+      var trend = makeTrend(views7d, deltaPct, r);
+      var drift = views7d - trend.reduce(function (a, b) { return a + b; }, 0);
+      trend[6] = Math.max(1, trend[6] + drift);
+
+      return {
+        branch: c.branch,
+        handle: c.username ? '@' + c.username : '',
+        username: c.username,
+        manager: c.manager,
+        region: c.region,
+        hq: c.region,
+        followers: followers,
+        followerDelta7d: followerDelta7d,
+        views7d: views7d,
+        views30d: Math.round(views7d * rnd(3.5, 4.6)),
+        weeklyUploads: uploads,
+        weeklyTarget: target,
+        daysSinceLastUpload: daysSince,
+        profileVisits: profileVisits,
+        linkClicks: linkClicks,
+        saves: Math.round(views7d * saveRate),
+        shares: Math.round(views7d * shareRate),
+        nonFollowerReachPct: Math.round(nonFollower),
+        trend: trend,
+        followerTrend: makeFollowerTrend(followers, followerDelta7d, r)
+      };
+    });
+
+    /* 5) 기간 시계열(일별·주차별·월별) 붙이기 — skipPeriods 면 수치만 (CSV 병합용) */
+    if (!opts.skipPeriods) channels.forEach(function (c) { c.periods = makePeriods(c, c.username); });
+
+    return { asOf: AS_OF, channels: channels, regions: names, hqs: names };
+  }
+
+  /* =========================================================
+     기간 시계열 — 일별(14일) · 주차별(8주) · 월별(6개월)
+     채널별 하루 단위 샘플을 먼저 만들고 기간에 맞게 묶습니다.
+     마지막 7일 합계는 입력값(views7d 등)과 정확히 일치시켜,
+     어떤 기간으로 봐도 같은 사실에서 나온 숫자가 되게 합니다.
+     ========================================================= */
+  var PERIOD_META = {
+    daily:   { key: 'daily',   label: '일별',   buckets: 14, daysPer: 1,  name: '오늘',     span: '14일'  },
+    weekly:  { key: 'weekly',  label: '주차별', buckets: 8,  daysPer: 7,  name: '이번 주',  span: '8주'   },
+    monthly: { key: 'monthly', label: '월별',   buckets: 6,  daysPer: 30, name: '이번 달',  span: '6개월' }
+  };
+  var PERIOD_KEYS = ['daily', 'weekly', 'monthly'];
+
+  var DAY_MS = 86400000;
+  var SEASON = [0.86, 1.05, 1.04, 1.02, 1.0, 0.95, 0.9]; /* 일~토 */
+
+  function pad2(n) { return (n < 10 ? '0' : '') + n; }
+  function utcOf(str) {
+    var p = String(str).split('-').map(Number);
+    return Date.UTC(p[0], (p[1] || 1) - 1, p[2] || 1);
+  }
+  function dateNo(utc) { var d = new Date(utc); return (d.getUTCMonth() + 1) + '/' + d.getUTCDate(); }
+  function dateDot(utc) {
+    var d = new Date(utc);
+    return pad2(d.getUTCMonth() + 1) + '.' + pad2(d.getUTCDate());
+  }
+  function weekName(utc) {
+    var d = new Date(utc);
+    return (d.getUTCMonth() + 1) + '월 ' + Math.ceil(d.getUTCDate() / 7) + '주';
+  }
+  function monthName(utc) {
+    var d = new Date(utc);
+    return (d.getUTCMonth() + 1) + '월';
+  }
+
+  /* 가중치를 targetSum 에 정확히 맞춘 정수 배열 (구간 합 보정) */
+  function normExact(weights, targetSum, from, to) {
+    var s = 0, j;
+    for (j = from; j <= to; j++) s += weights[j] || 0;
+    var k = s > 0 ? targetSum / s : 0;
+    var out = weights.map(function (v) { return Math.max(0, Math.round((v || 0) * k)); });
+    var rs = 0;
+    for (j = from; j <= to; j++) rs += out[j];
+    var diff = targetSum - rs;
+    if (diff > 0) {
+      out[to] += diff;
+    } else if (diff < 0) {
+      var need = -diff;
+      for (j = to; j >= from && need > 0; j--) {
+        var take = Math.min(out[j], need);
+        out[j] -= take; need -= take;
+      }
+    }
+    return out;
+  }
+
+  function makePeriods(base, key) {
+    var b = base || {};
+    var seed = hash32(String(key || b.username || b.branch || 'channel'));
+    var rv = mulberry32(seed ^ 0x1f31a7);
+    var rp = mulberry32(seed ^ 0x2c77b3);
+    var rc = mulberry32(seed ^ 0x3d19c5);
+    var rd = mulberry32(seed ^ 0x4a5be1);
+    var ru = mulberry32(seed ^ 0x5b2d07);
+
+    var DAYS = 182, TODAY = DAYS - 1;
+    var todayUTC = utcOf(b.asOf || AS_OF);
+    var clamp = function (v, a, c2) { return Math.min(c2, Math.max(a, v)); };
+    var followers = Math.max(80, Math.round(+b.followers || 1200));
+    var delta7 = Math.round(+b.followerDelta7d || 0);
+    var prevFollowers = followers - delta7;
+    var deltaPct = prevFollowers > 0 ? delta7 / prevFollowers : 0;
+    var views7 = Math.max(1, Math.round(+b.views7d || 0));
+    var clicks7 = Math.max(0, Math.round(+b.linkClicks || 0));
+    var visits7 = Math.max(0, Math.round(+b.profileVisits || 0));
+    var target = Math.max(1, Math.round(+b.weeklyTarget || 3));
+    var uploadsNow = Math.max(0, Math.round(+b.weeklyUploads || 0));
+    var daysSince = clamp(Math.round(+b.daysSinceLastUpload || 0), 0, 120);
+    var saveRate = clamp((+b.saves || 0) / views7, 0.002, 0.2);
+    var shareRate = clamp((+b.shares || 0) / views7, 0.0005, 0.05);
+
+    /* 1) 요일 계절성 + 최근 성장/하락 + 잡음으로 하루 조회수 가중치 */
+    var growth = clamp(deltaPct / 7 * 0.5, -0.0065, 0.0065);
+    var wv = [], wc = [], wp = [], wd = [], i;
+    for (i = 0; i < DAYS; i++) {
+      var utc = todayUTC - (TODAY - i) * DAY_MS;
+      var dow = new Date(utc).getUTCDay();
+      var tf = Math.max(0.34, 1 + growth * (i - TODAY));
+      wv.push(SEASON[dow] * (0.82 + rv() * 0.36) * tf);
+      wc.push(0.86 + rc() * 0.3);
+      wp.push(0.88 + rp() * 0.26);
+      wd.push(0.72 + rd() * 0.58);
+    }
+    var views = normExact(wv, views7, TODAY - 6, TODAY);
+    var clicks = normExact(views.map(function (v, j) { return v * wc[j] + 0.01; }), clicks7, TODAY - 6, TODAY);
+    var visits = normExact(views.map(function (v, j) { return v * wp[j] + 0.01; }), visits7, TODAY - 6, TODAY);
+
+    /* 2) 업로드 — 오늘까지의 업로드 간격과 주간 건수를 지키며 배치 */
+    var up = [];
+    for (i = 0; i < DAYS; i++) up.push(0);
+    var lastDay = clamp(TODAY - daysSince, 0, TODAY);
+    up[lastDay] = 1;
+    var winCount = daysSince <= 6 ? clamp(Math.max(1, uploadsNow), 1, 7) : 0;
+    var freeSlots = [];
+    for (i = TODAY - 6; i <= TODAY; i++) if (!up[i]) freeSlots.push(i);
+    var remain = winCount - (daysSince <= 6 ? 1 : 0);
+    while (remain > 0 && freeSlots.length) {
+      up[freeSlots.splice(Math.floor(ru() * freeSlots.length), 1)[0]] = 1;
+      remain--;
+    }
+    var rate = Math.min(1, uploadsNow / target);
+    for (var wk = 1; wk < 27; wk++) {
+      var e2 = TODAY - 7 * wk;
+      if (e2 < 0) break;
+      var s2 = Math.max(0, e2 - 6);
+      var cnt = Math.round(clamp(target * (rate * 0.92 + (ru() - 0.5) * 0.5), 0, 7));
+      var pool = [];
+      for (i = s2; i <= e2; i++) pool.push(i);
+      while (cnt > 0 && pool.length) {
+        up[pool.splice(Math.floor(ru() * pool.length), 1)[0]] = 1;
+        cnt--;
+      }
+    }
+
+    /* 3) 팔로워 — 하루 증감(잡음 포함)의 누적, 오늘 값은 현재 팔로워 */
+    var drift = delta7 / 7;
+    var amp = Math.max(1, followers * 0.0008);
+    var darr = [];
+    for (i = 0; i < DAYS; i++) {
+      var hist = i <= TODAY - 7 ? 0.5 : 1;
+      darr.push(Math.round(drift * hist + (wd[i] - 0.5) * 2 * amp * (hist < 1 ? 0.8 : 1)));
+    }
+    var s7 = 0;
+    for (i = TODAY - 6; i <= TODAY; i++) s7 += darr[i];
+    var rest = delta7 - s7;
+    var shareBase = rest < 0 ? Math.ceil(rest / 7) : Math.floor(rest / 7);
+    var shareLeft = rest - shareBase * 7;
+    for (i = TODAY - 6; i <= TODAY; i++) {
+      darr[i] += shareBase;
+      if (shareLeft !== 0) { darr[i] += (shareLeft > 0 ? 1 : -1); shareLeft += (shareLeft > 0 ? -1 : 1); }
+    }
+
+    /* 3-1) 1일 증감을 CSV에서 받았으면 오늘 값을 그 값에 맞추고,
+           나머지 6일에서 차액을 되돌려 7일 합계는 그대로 유지 */
+    if (b.followerDelta1d != null && isFinite(+b.followerDelta1d)) {
+      var d1 = Math.round(+b.followerDelta1d);
+      var diff1 = d1 - darr[TODAY];
+      if (diff1 !== 0) {
+        darr[TODAY] += diff1;
+        var leftOver = -diff1;
+        var per = leftOver < 0 ? -Math.ceil(-leftOver / 6) : Math.floor(leftOver / 6);
+        for (i = TODAY - 6; i < TODAY; i++) { darr[i] += per; leftOver -= per; }
+        darr[TODAY - 1] += leftOver;
+      }
+    }
+    var cum = [], run = followers, floorV = Math.max(20, Math.round(followers * 0.3));
+    for (i = TODAY; i >= 0; i--) {
+      cum[i] = Math.round(run);
+      run = Math.max(floorV, run - darr[i]);
+    }
+
+    /* 4) 기간별 묶음 */
+    function buildPeriod(pk) {
+      var meta = PERIOD_META[pk];
+      var labels = [], ranges = [], vs = [], fs = [], ds = [], us = [], cs = [], ps = [];
+      for (var k = meta.buckets - 1; k >= 0; k--) {
+        var end = Math.max(0, TODAY - meta.daysPer * k);
+        var start = Math.max(0, end - (meta.daysPer - 1));
+        var sumV = 0, sumC = 0, sumP = 0, sumU = 0, j;
+        for (j = start; j <= end; j++) {
+          sumV += views[j]; sumC += clicks[j]; sumP += visits[j]; sumU += up[j];
+        }
+        vs.push(sumV); cs.push(sumC); ps.push(sumP); us.push(sumU);
+        fs.push(cum[end]);
+        ds.push(cum[end] - (start > 0 ? cum[start - 1] : cum[0]));
+        var su = todayUTC - (TODAY - start) * DAY_MS;
+        var eu = todayUTC - (TODAY - end) * DAY_MS;
+        labels.push(pk === 'daily' ? dateNo(su) : (pk === 'weekly' ? weekName(su) : monthName(eu)));
+        ranges.push([dateDot(su), dateDot(eu)]);
+      }
+      var n = meta.buckets, nx = n - 1;
+      var viewsNow = vs[nx], prevViews = n > 1 ? vs[nx - 1] : 0;
+      var deltaNow = ds[nx], prevDelta = n > 1 ? ds[nx - 1] : 0;
+      var targetNow = pk === 'daily' ? 1 : (pk === 'monthly' ? target * 4 : target);
+      var clicksP = cs[nx], visitsP = ps[nx];
+      var snap = {
+        period: pk,
+        views: viewsNow,
+        prevViews: prevViews,
+        viewsChangePct: prevViews > 0 ? (viewsNow / prevViews - 1) : 0,
+        followers: cum[TODAY],
+        delta: deltaNow,
+        prevDelta: prevDelta,
+        deltaPct: (cum[TODAY] - deltaNow) > 0 ? deltaNow / (cum[TODAY] - deltaNow) : 0,
+        uploads: us[nx],
+        target: targetNow,
+        uploadRate: targetNow > 0 ? us[nx] / targetNow : 0,
+        clicks: clicksP,
+        visits: visitsP,
+        clickRate: visitsP > 0 ? clicksP / visitsP : 0,
+        saves: Math.round(viewsNow * saveRate),
+        shares: Math.round(viewsNow * shareRate),
+        viewsPerDay: viewsNow / meta.daysPer,
+        daysSince: daysSince
+      };
+      return {
+        key: pk, labels: labels, ranges: ranges,
+        views: vs, followers: fs, deltas: ds, uploads: us, clicks: cs, visits: ps,
+        snap: snap
+      };
+    }
+
+    var out = {};
+    PERIOD_KEYS.forEach(function (pk) { out[pk] = buildPeriod(pk); });
+    return out;
+  }
+
+  var api = {
+    build: build, statusOf: statusOf, cleanManager: cleanManager, makePeriods: makePeriods,
+    REGIONS: REGIONS, AS_OF: AS_OF, UNASSIGNED: UNASSIGNED,
+    PERIOD_META: PERIOD_META, PERIOD_KEYS: PERIOD_KEYS
+  };
+  root.DataCore = api;
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script id="csv-core">
+/* =========================================================
+   CsvCore — 엑셀에서 저장한 CSV를 읽어 채널 값으로 바꾸는 순수 로직
+   - UTF-8(BOM) · CP949(EUC-KR) · UTF-16 자동 판별
+   - 따옴표("")·쉼표·줄바꿈이 든 칸 처리, @아이디·#N/A·0 정리
+   - 아이디(username) 또는 지점명(display_name)으로 300개 채널과 연결
+   - 대시보드에서 내려받은 한글 헤더 파일(CSV 저장본)도 그대로 인식
+   ========================================================= */
+(function (root) {
+  'use strict';
+
+  var COLUMNS = [
+    'username', 'display_name', 'region', 'manager', 'followers',
+    'follower_delta_1d', 'follower_delta_7d', 'views_7d', 'weekly_uploads',
+    'weekly_target', 'days_since_upload', 'profile_visits', 'link_clicks',
+    'saves', 'shares', 'non_follower_reach_pct'
+  ];
+
+  /* 열 이름 — 영문·한글 모두 받아들인다 (대시보드에서 내려받은 파일은 한글 헤더) */
+  var FIELDS = [
+    { key: 'username', names: ['username', 'userid', 'user', 'id', 'handle', 'instagram', 'instaid', '아이디', '계정', '인스타', '인스타그램', '인스타아이디'] },
+    { key: 'display_name', names: ['displayname', 'name', 'branch', 'store', '지점', '지점명', '매장', '매장명', '채널', '채널명', '지점채널'] },
+    { key: 'region', names: ['region', 'hq', 'team', '담당', '담당팀', '담당조직', '지역'] },
+    { key: 'manager', names: ['manager', 'owner', '담당자', '매니저', '담당자명'] },
+    { key: 'followers', names: ['followers', 'follower', '팔로워', '팔로워수', '팔로워수명'] },
+    { key: 'follower_delta_1d', names: ['followerdelta1d', 'delta1d', '1d', '1일증감', '일간증감', '1일증감명'] },
+    { key: 'follower_delta_7d', names: ['followerdelta7d', 'delta7d', '7d', '주간증감', '주간증감명', '증감', '증감명'] },
+    { key: 'views_7d', names: ['views7d', 'views', '주간조회수', '조회수', '조회수주간', '7일조회수'] },
+    { key: 'weekly_uploads', names: ['weeklyuploads', 'uploads', '업로드', '주간업로드', '업로드건수'] },
+    { key: 'weekly_target', names: ['weeklytarget', 'target', '목표', '주간목표', '목표건수'] },
+    { key: 'days_since_upload', names: ['dayssinceupload', 'dayssincelastupload', 'days', '미업로드', '미업로드경과일', '최근업로드경과일'] },
+    { key: 'profile_visits', names: ['profilevisits', 'visits', '프로필방문', '프로필방문수'] },
+    { key: 'link_clicks', names: ['linkclicks', 'clicks', '링크클릭', '링크클릭수'] },
+    { key: 'saves', names: ['saves', 'save', '저장', '저장수'] },
+    { key: 'shares', names: ['shares', 'share', '공유', '공유수'] },
+    { key: 'non_follower_reach_pct', names: ['nonfollowerreachpct', 'nonfollowerreach', '비팔로워도달', '비팔로워도달률', '비팔로워도달pct', '비팔로워도달률pct'] }
+  ];
+
+  function normKey(s) {
+    return String(s == null ? '' : s)
+      .replace(/^\uFEFF/, '')
+      .toLowerCase()
+      .replace(/\s+/g, '')
+      .replace(/[\(\)\[\]{}%·_\-\/\\.,:;'"|]/g, '');
+  }
+
+  var ALIAS = {};
+  FIELDS.forEach(function (f) {
+    f.names.forEach(function (n) { ALIAS[normKey(n)] = f.key; });
+  });
+
+  /* ---------- 인코딩 ---------- */
+  function decodeWith(bytes, label) {
+    try { return new TextDecoder(label).decode(bytes); } catch (e) { return null; }
+  }
+  function countBad(s) {
+    var n = 0, i;
+    for (i = 0; i < s.length; i++) if (s.charCodeAt(i) === 0xFFFD) n++;
+    return n;
+  }
+  function stripBom(s) { return s.charCodeAt(0) === 0xFEFF ? s.slice(1) : s; }
+
+  /* ArrayBuffer → { text, encoding } : UTF-8로 먼저 읽고, 깨진 글자가 있으면 CP949로 */
+  function decode(input) {
+    var bytes = (input instanceof Uint8Array) ? input : new Uint8Array(input);
+    if (!bytes.length) return { text: '', encoding: 'utf-8' };
+
+    if (bytes.length >= 2 && bytes[0] === 0xFF && bytes[1] === 0xFE) {
+      var le = decodeWith(bytes, 'utf-16le');
+      if (le != null && countBad(le) === 0) return { text: stripBom(le), encoding: 'utf-16le' };
+    }
+    if (bytes.length >= 2 && bytes[0] === 0xFE && bytes[1] === 0xFF) {
+      var be = decodeWith(bytes, 'utf-16be');
+      if (be != null && countBad(be) === 0) return { text: stripBom(be), encoding: 'utf-16be' };
+    }
+
+    var utf8 = decodeWith(bytes, 'utf-8');
+    if (utf8 == null) utf8 = '';
+    var badUtf8 = countBad(utf8);
+    if (badUtf8 === 0) return { text: stripBom(utf8), encoding: 'utf-8' };
+
+    var legacy = decodeWith(bytes, 'euc-kr');
+    if (legacy != null && countBad(legacy) < badUtf8) {
+      return { text: stripBom(legacy), encoding: 'euc-kr' };
+    }
+    return { text: stripBom(utf8), encoding: 'utf-8' };
+  }
+
+  /* ---------- CSV 파싱 (따옴표·줄바꿈 포함) ---------- */
+  function parse(text) {
+    var s = String(text == null ? '' : text);
+    if (s.charCodeAt(0) === 0xFEFF) s = s.slice(1);
+    var rows = [], row = [], field = '', inQuote = false, i, ch, n = s.length;
+    for (i = 0; i < n; i++) {
+      ch = s.charAt(i);
+      if (inQuote) {
+        if (ch === '"') {
+          if (s.charAt(i + 1) === '"') { field += '"'; i++; }
+          else inQuote = false;
+        } else field += ch;
+        continue;
+      }
+      if (ch === '"') { inQuote = true; continue; }
+      if (ch === ',') { row.push(field); field = ''; continue; }
+      if (ch === '\r' || ch === '\n') {
+        if (ch === '\r' && s.charAt(i + 1) === '\n') i++;
+        row.push(field); field = '';
+        rows.push(row); row = [];
+        continue;
+      }
+      field += ch;
+    }
+    if (field !== '' || row.length) { row.push(field); rows.push(row); }
+    return rows.filter(function (r) {
+      for (var k = 0; k < r.length; k++) if (String(r[k]).trim() !== '') return true;
+      return false;
+    });
+  }
+
+  function toNumber(v) {
+    if (v == null) return null;
+    var s = String(v).trim();
+    if (!s) return null;
+    if (/^(#n\/a|n\/a|na|null|undefined|-|–|—)$/i.test(s)) return null;
+    s = s.replace(/[\s,%]/g, '');
+    var sign = 1;
+    if (s.charAt(0) === '-') { sign = -1; s = s.slice(1); }
+    else if (s.charAt(0) === '+') s = s.slice(1);
+    if (!s || !/^[\d.]+(?:(?:억|만|천|k|m)[\d.]*)*$/i.test(s)) return null;
+    /* '1만2천'처럼 단위가 섞인 표기도 합쳐서 읽는다 */
+    var re = /(\d+(?:\.\d+)?)(억|만|천|k|m)?/gi, m, total = 0, any = false;
+    while ((m = re.exec(s))) {
+      any = true;
+      var u = (m[2] || '').toLowerCase();
+      var mult = u === '억' ? 100000000 : u === '만' ? 10000 : (u === '천' || u === 'k') ? 1000 : u === 'm' ? 1000000 : 1;
+      total += parseFloat(m[1]) * mult;
+    }
+    if (!any || !isFinite(total)) return null;
+    return Math.round(sign * total);
+  }
+
+  function cleanUser(v) {
+    var s = String(v == null ? '' : v).trim();
+    s = s.replace(/^https?:\/\/(www\.)?instagram\.com\//i, '');
+    s = s.replace(/[?#].*$/, '').replace(/^@+/, '').replace(/\/+$/, '');
+    return s.trim();
+  }
+
+  /* 행 배열 → [{ username, name, region, manager, values }] */
+  function toRecords(rows) {
+    rows = rows || [];
+    var hi = -1, map = [], hasKey = false, t, k, i;
+    for (t = 0; t < Math.min(4, rows.length) && !hasKey; t++) {
+      var m2 = [], hk = false, head = rows[t] || [];
+      for (k = 0; k < head.length; k++) {
+        var key = ALIAS[normKey(head[k])] || null;
+        m2.push(key);
+        if (key === 'username' || key === 'display_name') hk = true;
+      }
+      if (hk) { hi = t; map = m2; hasKey = true; }
+    }
+    if (!hasKey) return { records: [], hasKey: false, columns: [] };
+
+    var records = [];
+    for (var r = hi + 1; r < rows.length; r++) {
+      var row = rows[r] || [];
+      var rec = { username: '', name: '', region: '', manager: null, values: {} };
+      for (i = 0; i < map.length; i++) {
+        var kk = map[i];
+        if (!kk) continue;
+        var cell = row[i];
+        if (kk === 'username') rec.username = cleanUser(cell);
+        else if (kk === 'display_name') rec.name = String(cell == null ? '' : cell).trim();
+        else if (kk === 'region') rec.region = String(cell == null ? '' : cell).trim();
+        else if (kk === 'manager') {
+          var ms = String(cell == null ? '' : cell).trim();
+          rec.manager = ms || null;
+        } else {
+          var num = toNumber(cell);
+          if (num != null) rec.values[kk] = num;
+        }
+      }
+      if (rec.username || rec.name) records.push(rec);
+    }
+
+    var cols = [];
+    map.forEach(function (c) { if (c && cols.indexOf(c) < 0) cols.push(c); });
+    return { records: records, hasKey: true, columns: cols };
+  }
+
+  root.CsvCore = {
+    COLUMNS: COLUMNS,
+    decode: decode,
+    parse: parse,
+    toRecords: toRecords,
+    toNumber: toNumber,
+    cleanUser: cleanUser,
+    normKey: normKey
+  };
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+<script id="ui">
+(function () {
+  'use strict';
+  var DC = window.DataCore;
+
+  /* ---------------- utils ---------------- */
+  var $ = function (s, r) { return (r || document).querySelector(s); };
+  var $$ = function (s, r) { return Array.prototype.slice.call((r || document).querySelectorAll(s)); };
+  var nf = new Intl.NumberFormat('ko-KR');
+  var WEEKDAY = ['일', '월', '화', '수', '목', '금', '토'];
+
+  function fmt(n) { return nf.format(Math.round(+n || 0)); }
+  function esc(s) {
+    return String(s == null ? '' : s).replace(/[&<>"']/g, function (m) {
+      return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m];
+    });
+  }
+  function compact(n) {
+    n = +n || 0;
+    var a = Math.abs(n);
+    if (a >= 1e8) return [String(+(n / 1e8).toFixed(2)), '억'];
+    if (a >= 1e4) return [String(+(n / 1e4).toFixed(a >= 1e6 ? 0 : 1)), '만'];
+    return [fmt(n), ''];
+  }
+  function bigNum(n) {
+    var c = compact(n);
+    return c[0] + (c[1] ? '<span class="unit">' + c[1] + '</span>' : '');
+  }
+  function numShort(n) {
+    n = +n || 0;
+    var a = Math.abs(n), sign = n < 0 ? '-' : '';
+    if (a >= 1e8) return sign + +(a / 1e8).toFixed(1) + '억';
+    if (a >= 1e4) return sign + +(a / 1e4).toFixed(a >= 1e5 ? 0 : 1) + '만';
+    if (a >= 1e3) return sign + +(a / 1e3).toFixed(1) + '천';
+    return sign + fmt(a);
+  }
+  function pct(v, d) { return ((+v || 0) * 100).toFixed(d === undefined ? 1 : d) + '%'; }
+  function pctSigned(v, d) { return ((+v || 0) > 0 ? '+' : '') + ((+v || 0) * 100).toFixed(d === undefined ? 1 : d) + '%'; }
+  function signed(n) { return ((+n || 0) > 0 ? '+' : '') + fmt(n); }
+
+  function miniSpark(values, color) {
+    var w = 100, h = 26;
+    var vals = (values && values.length) ? values : [0, 0];
+    var min = Math.min.apply(null, vals), max = Math.max.apply(null, vals);
+    var span = (max - min) || 1;
+    var pts = vals.map(function (v, i) {
+      var x = (i / Math.max(1, vals.length - 1)) * w;
+      var y = h - 3 - ((v - min) / span) * (h - 7);
+      return x.toFixed(1) + ',' + y.toFixed(1);
+    }).join(' ');
+    return '<svg class="kpi-spark" viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true">' +
+      '<polyline points="' + pts + '" fill="none" stroke="' + color + '" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+  }
+
+  /* ---------------- state ---------------- */
+  var PINFO = {
+    daily: {
+      key: 'daily', label: '일별', shortName: '오늘', name: '오늘', span: '14일', buckets: 14, daysPer: 1,
+      deltaLabel: '1일 증감', deltaSort: '1일 증가', viewsLabel: '조회수(오늘)', prevWord: '전일',
+      uploadLabel: '오늘 업로드 비중', uploadWord: '오늘', chartName: '14일'
+    },
+    weekly: {
+      key: 'weekly', label: '주차별', shortName: '주간', name: '이번 주', span: '8주', buckets: 8, daysPer: 7,
+      deltaLabel: '주간 증감', deltaSort: '주간 증가', viewsLabel: '조회수(주간)', prevWord: '전주',
+      uploadLabel: '주간 업로드 이행률', uploadWord: '주간', chartName: '8주'
+    },
+    monthly: {
+      key: 'monthly', label: '월별', shortName: '월간', name: '이번 달', span: '6개월', buckets: 6, daysPer: 30,
+      deltaLabel: '월간 증감', deltaSort: '월간 증가', viewsLabel: '조회수(월간)', prevWord: '전월',
+      uploadLabel: '월간 업로드 이행률', uploadWord: '월간', chartName: '6개월'
+    }
+  };
+  var PKEYS = ['daily', 'weekly', 'monthly'];
+
+  var state = {
+    tab: 'watch', q: '', hq: 'all', manager: 'all', status: 'all',
+    sort: 'followers', dir: -1, page: 1, pageSize: 30,
+    metric: 'upload', period: 'weekly',
+    rtMetric: 'views', rtFocus: [], rtIndex: null
+  };
+  var CH = [];
+  var META = { source: 'sample', asOf: '2026-12-15', count: 300 };
+  var chartUid = 0;
+  var lastFocus = null;
+  var currentId = null;
+  var sampleCache = {};
+  var CSV_KEY = 'sales-insta-dashboard.csv.v1';
+
+  var SORT_DEFAULT = {
+    followers: -1, delta: -1, views: -1, upload: -1,
+    click: -1, saves: -1, days: -1, name: 1
+  };
+  var SORT_GET = {
+    followers: function (c) { return c.followers; },
+    delta: function (c) { return c.pv.delta; },
+    views: function (c) { return c.pv.views; },
+    upload: function (c) { return c.pv.uploadRate; },
+    click: function (c) { return c.pv.clickRate; },
+    saves: function (c) { return c.pv.saves; },
+    days: function (c) { return c.daysSinceLastUpload; },
+    name: function (c) { return c.branch; }
+  };
+  function sortLabel(key) {
+    var P = PINFO[state.period];
+    if (key === 'followers') return '팔로워';
+    if (key === 'delta') return P.deltaLabel;
+    if (key === 'views') return P.viewsLabel.replace(/[()]/g, ' ');
+    if (key === 'upload') return '업로드 이행률';
+    if (key === 'click') return '링크 클릭률';
+    if (key === 'saves') return P.shortName + ' 저장';
+    if (key === 'days') return '미업로드 경과일';
+    return '지점명';
+  }
+  var STATUS_LABEL = { top: '우수', normal: '정상', alert: '주의' };
+  var REASON_CLASS = { '미업로드': 'r-warn', '팔로워 급감': 'r-bad', '조회수 저조': 'r-warn' };
+  var REASON_ACTION = { '미업로드': '업로드 독려', '팔로워 급감': '원인 확인', '조회수 저조': '콘텐츠 교체' };
+
+  var REGION_COLORS = {
+    '백화점': '#3f7a2a', '강남담당': '#2f6fb7', '경인담당': '#d08a1c', '서부담당': '#8b5cc7',
+    '중부담당': '#cf5f4a', '경원담당': '#1f8a7a', '경북담당': '#b0457f', '경남담당': '#5c6b7a'
+  };
+  var FALLBACK_COLORS = ['#3f7a2a', '#2f6fb7', '#d08a1c', '#8b5cc7', '#cf5f4a', '#1f8a7a', '#b0457f', '#5c6b7a'];
+  function regionColor(name, i) {
+    return REGION_COLORS[name] || FALLBACK_COLORS[i % FALLBACK_COLORS.length];
+  }
+  var RT_METRICS = {
+    views: { label: '조회수', unit: '회', rate: false, note: '채널 평균 조회수' },
+    delta: { label: '팔로워 순증', unit: '명', rate: false, note: '담당 합계 순증' },
+    upload: { label: '업로드 이행률', unit: '%', rate: true, note: '채널 평균 이행률' },
+    click: { label: '전환 클릭률', unit: '%', rate: true, note: '클릭 ÷ 프로필 방문' }
+  };
+
+  /* ---------------- data ---------------- */
+  function enrich(c, i) {
+    var o = {};
+    o.id = 'ch' + (i + 1);
+    o.branch = String(c.branch || c.name || '지점 ' + (i + 1));
+    var rawH = String(c.handle == null ? '' : c.handle).trim();
+    var user = String(c.username || '').trim();
+    if (!rawH && user) rawH = user;
+    o.handle = rawH ? (rawH.charAt(0) === '@' ? rawH : '@' + rawH) : '';
+    o.manager = DC.cleanManager ? DC.cleanManager(c.manager) : String(c.manager || '-');
+    o.username = user || o.handle.replace(/^@/, '');
+    o.region = String(c.region || c.hq || '미지정');
+    o.hq = o.region;
+    ['followers', 'followerDelta7d', 'views7d', 'views30d', 'weeklyUploads', 'weeklyTarget',
+      'daysSinceLastUpload', 'profileVisits', 'linkClicks', 'saves', 'shares', 'nonFollowerReachPct']
+      .forEach(function (k) { o[k] = Number(c[k]) || 0; });
+
+    var prev = o.followers - o.followerDelta7d;
+    o.deltaPct = prev > 0 ? o.followerDelta7d / prev : 0;
+
+    o.periods = c.periods || DC.makePeriods({
+      asOf: META.asOf,
+      followers: o.followers,
+      followerDelta7d: o.followerDelta7d,
+      views7d: o.views7d,
+      weeklyUploads: o.weeklyUploads,
+      weeklyTarget: o.weeklyTarget,
+      daysSinceLastUpload: o.daysSinceLastUpload,
+      profileVisits: o.profileVisits,
+      linkClicks: o.linkClicks,
+      saves: o.saves,
+      shares: o.shares
+    }, o.username || o.branch);
+
+    o.views30d = o.periods.monthly.snap.views;
+
+    /* 상태는 기간과 무관하게 늘 '주간 환산' 값으로 판정 (기간을 바꿔도 같은 채널이 같은 상태) */
+    var wk = o.periods.weekly.snap;
+    var st = DC.statusOf({
+      followers: o.followers,
+      followerDelta7d: wk.delta,
+      daysSinceLastUpload: o.daysSinceLastUpload,
+      views7d: wk.views,
+      weeklyTarget: wk.target,
+      weeklyUploads: wk.uploads,
+      profileVisits: wk.visits,
+      linkClicks: wk.clicks
+    });
+    o.status = st.status;
+    o.reasons = st.reasons;
+    return o;
+  }
+
+  function applyPeriod() {
+    var P = PINFO[state.period];
+    CH.forEach(function (c) {
+      c.ps = c.periods[state.period] || c.periods.weekly;
+      c.pv = c.ps.snap;
+    });
+    $$('#periodSwitch button').forEach(function (b) {
+      var on = b.dataset.period === state.period;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    var last = CH.length ? CH[0].ps : null;
+    var range = last ? last.ranges[last.ranges.length - 1] : null;
+    var rangeText = range ? (state.period === 'daily' ? range[1] : range.join('~')) : '';
+    var note = $('#periodNote');
+    if (note) note.textContent = P.name + ' · ' + rangeText + ' 기준';
+    var asof = $('#asOfText');
+    if (asof) asof.textContent = String(META.asOf).replace(/-/g, '.') + ' 08:00 기준 · 최근 ' + P.span;
+    var tag = $('#rtTag');
+    if (tag) tag.textContent = P.label;
+    var hqTag = $('#hqTag');
+    if (hqTag) hqTag.textContent = P.label;
+  }
+
+  function agg(list) {
+    var sum = function (k) {
+      return list.reduce(function (a, c) { return a + (+c.pv[k] || 0); }, 0);
+    };
+    var followers = list.reduce(function (a, c) { return a + (+c.followers || 0); }, 0);
+    var delta = sum('delta');
+    var prev = followers - delta;
+    var views = sum('views');
+    var visits = sum('visits');
+    var clicks = sum('clicks');
+    var uploads = sum('uploads');
+    var targets = sum('target');
+    var nonFollower = views
+      ? list.reduce(function (a, c) { return a + c.nonFollowerReachPct * c.pv.views; }, 0) / views
+      : 0;
+    var uploadAvg = list.length
+      ? list.reduce(function (a, c) { return a + Math.min(1, c.pv.uploadRate); }, 0) / list.length : 0;
+    return {
+      count: list.length,
+      followers: followers,
+      delta: delta,
+      deltaPct: prev > 0 ? delta / prev : 0,
+      views: views,
+      prevViews: sum('prevViews'),
+      visits: visits,
+      clicks: clicks,
+      clickRate: visits ? clicks / visits : 0,
+      uploads: uploads,
+      targets: targets,
+      uploadRate: uploadAvg,
+      uploadHit: list.filter(function (c) { return c.pv.uploadRate >= 1; }).length,
+      nonFollower: nonFollower,
+      alertCount: list.filter(function (c) { return c.status === 'alert'; }).length
+    };
+  }
+
+  function regionNames() {
+    var order = DC.REGIONS.map(function (r) { return r.name; });
+    var seen = {}, list = [];
+    CH.forEach(function (c) { if (!seen[c.region]) { seen[c.region] = 1; list.push(c.region); } });
+    return list.sort(function (a, b) {
+      var ia = order.indexOf(a), ib = order.indexOf(b);
+      if (ia < 0) ia = 99;
+      if (ib < 0) ib = 99;
+      return (ia - ib) || a.localeCompare(b, 'ko');
+    });
+  }
+
+  /* 담당자 목록 — 많은 순, 미배정은 맨 뒤 */
+  function managerNames() {
+    var cnt = {};
+    CH.forEach(function (c) { cnt[c.manager] = (cnt[c.manager] || 0) + 1; });
+    var rest = Object.keys(cnt).filter(function (m) { return m !== DC.UNASSIGNED; });
+    rest.sort(function (a, b) { return (cnt[b] - cnt[a]) || a.localeCompare(b, 'ko'); });
+    if (cnt[DC.UNASSIGNED]) rest.push(DC.UNASSIGNED);
+    return rest;
+  }
+
+  /* ---------------- KPI ---------------- */
+  function renderKpis() {
+    var P = PINFO[state.period];
+    var A = agg(CH);
+    var alerts = CH.filter(function (c) { return c.status === 'alert'; });
+    var byReason = { '미업로드': 0, '팔로워 급감': 0, '조회수 저조': 0 };
+    alerts.forEach(function (c) { c.reasons.forEach(function (r) { if (byReason[r] !== undefined) byReason[r]++; }); });
+
+    var fSeries = [], vSeries = [], k;
+    for (k = 0; k < P.buckets; k++) {
+      fSeries.push(CH.reduce(function (a, c) { return a + (c.ps.followers[k] || 0); }, 0));
+      vSeries.push(CH.reduce(function (a, c) { return a + (c.ps.views[k] || 0); }, 0));
+    }
+
+    $('#kpiRow').innerHTML =
+      '<div class="kpi" data-jump="delta" role="button" tabindex="0" aria-label="총 팔로워, ' + P.deltaLabel + ' 정렬로 이동">' +
+        '<div class="kpi-label"><span>총 팔로워</span><span class="kpi-period">' + P.shortName + '</span></div>' +
+        '<div class="kpi-value">' + bigNum(A.followers) + '</div>' +
+        '<div class="kpi-foot"><span class="delta ' + (A.delta >= 0 ? 'up' : 'down') + '">' + (A.delta >= 0 ? '▲' : '▼') + ' ' + fmt(Math.abs(A.delta)) + '</span>' +
+          '<span>' + P.shortName + ' ' + pctSigned(A.deltaPct, state.period === 'daily' ? 2 : 1) + '</span></div>' +
+        miniSpark(fSeries, '#7fb53a') +
+      '</div>' +
+
+      '<div class="kpi" data-jump="views" role="button" tabindex="0" aria-label="총 조회수, 조회수 정렬로 이동">' +
+        '<div class="kpi-label"><span>총 조회수</span><span class="kpi-period">' + P.shortName + '</span></div>' +
+        '<div class="kpi-value">' + bigNum(A.views) + '</div>' +
+        '<div class="kpi-foot"><span class="' + (A.views >= A.prevViews ? 'up' : 'down') + '">' + P.prevWord + ' 대비 ' +
+          (A.prevViews ? pctSigned(A.views / A.prevViews - 1, 1) : '—') + '</span>' +
+          '<span class="sep"></span><span>비팔로워 도달 ' + A.nonFollower.toFixed(1) + '%</span></div>' +
+        miniSpark(vSeries, '#3a76b8') +
+      '</div>' +
+
+      '<div class="kpi" data-jump="upload" role="button" tabindex="0" aria-label="' + P.uploadLabel + ', 이행률 정렬로 이동">' +
+        '<div class="kpi-label"><span>' + P.uploadLabel + '</span></div>' +
+        '<div class="kpi-value">' + Math.round(A.uploadRate * 100) + '<span class="unit">%</span></div>' +
+        '<div class="bar"><i style="width:' + Math.min(100, A.uploadRate * 100).toFixed(1) + '%"></i></div>' +
+        '<div class="kpi-foot kpi-tail"><span>' + P.uploadWord + ' 목표 달성 ' + A.uploadHit + '</span><span class="sep"></span><span>클릭률 ' + pct(A.clickRate) + '</span></div>' +
+      '</div>' +
+
+      '<div class="kpi" data-jump="alert" role="button" tabindex="0" aria-label="주의 필요 채널 목록 보기">' +
+        '<div class="kpi-label"><span>주의 필요 채널</span></div>' +
+        '<div class="kpi-value">' + A.alertCount + '<span class="unit">개</span></div>' +
+        '<div class="kpi-foot">' +
+          '<span class="mini"><i class="dot w"></i>미업로드 ' + byReason['미업로드'] + '</span>' +
+          '<span class="mini"><i class="dot b"></i>급감 ' + byReason['팔로워 급감'] + '</span>' +
+          '<span class="mini"><i class="dot g"></i>저조 ' + byReason['조회수 저조'] + '</span>' +
+        '</div>' +
+        '<div class="kpi-more kpi-tail">관리 목록 보기 →</div>' +
+      '</div>';
+  }
+
+  /* ---------------- HQ comparison ---------------- */
+  function renderHQChart() {
+    var A = agg(CH);
+    var P = PINFO[state.period];
+    var rows = regionNames().map(function (name) {
+      var list = CH.filter(function (c) { return c.region === name; });
+      var a = agg(list);
+      var value, disp, avg, diff, diffLabel;
+      if (state.metric === 'upload') {
+        value = a.uploadRate; avg = A.uploadRate;
+        disp = pct(value, 0);
+        diff = (value - avg) * 100;
+        diffLabel = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%p';
+      } else if (state.metric === 'views') {
+        value = a.count ? a.views / a.count : 0;
+        avg = A.count ? A.views / A.count : 0;
+        disp = fmt(value) + '회';
+        diff = avg ? (value / avg - 1) * 100 : 0;
+        diffLabel = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%';
+      } else {
+        value = a.clickRate; avg = A.clickRate;
+        disp = pct(value, 1);
+        diff = (value - avg) * 100;
+        diffLabel = (diff >= 0 ? '+' : '') + diff.toFixed(1) + '%p';
+      }
+      return { name: name, count: a.count, value: value, disp: disp, avg: avg, diff: diff, diffLabel: diffLabel };
+    });
+
+    var max = Math.max.apply(null, rows.map(function (r) { return r.value; }).concat([0.0001]));
+    var avg = rows.length ? (state.metric === 'views'
+      ? rows.reduce(function (a, r) { return a + r.avg; }, 0) / rows.length
+      : rows[0].avg) : 0;
+    var avgDisp = state.metric === 'views' ? fmt(avg) + '회' : pct(avg, state.metric === 'click' ? 1 : 0);
+
+    $('#hqChart').innerHTML = rows.map(function (r) {
+      var w = Math.max(3, Math.min(100, r.value / max * 100));
+      var avgPos = Math.max(0, Math.min(100, r.avg / max * 100));
+      return '<div class="hq-row' + (r.diff > 0 ? ' lead' : '') + '">' +
+        '<div class="hq-name"><strong>' + esc(r.name) + '</strong><span>' + r.count + '개 채널</span></div>' +
+        '<div class="hq-track"><div class="hq-track-in"><div class="hq-fill" style="width:' + w.toFixed(1) + '%"></div></div>' +
+          '<div class="hq-avg" style="left:' + avgPos.toFixed(1) + '%"></div></div>' +
+        '<div class="hq-val">' + r.disp + '<span class="vs ' + (r.diff >= 0 ? 'up' : 'down') + '">' + r.diffLabel + '</span></div>' +
+      '</div>';
+    }).join('') +
+    '<div class="hq-legend"><span class="mark"></span>전체 평균 <strong>' + avgDisp + '</strong> · 막대는 담당 평균 (' + P.name + ')</div>';
+  }
+
+  /* ---------------- top / alerts ---------------- */
+  function renderTop() {
+    var P = PINFO[state.period];
+    var tops = CH.filter(function (c) { return c.status !== 'alert' && c.followers >= 300; })
+      .sort(function (a, b) { return b.pv.deltaPct - a.pv.deltaPct; })
+      .slice(0, 5);
+
+    $('#topHint').textContent = P.name + ' 팔로워 증가율';
+
+    $('#topList').innerHTML = tops.length ? tops.map(function (c, i) {
+      return '<li><button class="rank-item" data-id="' + c.id + '" type="button">' +
+        '<span class="rank-no">' + (i + 1) + '</span>' +
+        '<span class="rank-name"><strong>' + esc(c.branch) + '</strong><span>' + esc(c.region) + ' · ' + esc(c.manager) + '</span></span>' +
+        '<span class="rank-delta"><span>' + pctSigned(c.pv.deltaPct, state.period === 'daily' ? 2 : 1) + '</span><em>' + signed(c.pv.delta) + '명</em></span>' +
+        miniSpark(c.ps.followers, '#7fb53a') +
+      '</button></li>';
+    }).join('') : '<li class="empty" style="border:0;background:transparent">표시할 채널이 없습니다</li>';
+  }
+
+  /* 심각도 — 기간과 무관하게 주간 환산 값으로 계산 */
+  function severity(c) {
+    var s = 0;
+    if (c.daysSinceLastUpload >= 7) s += Math.min(40, c.daysSinceLastUpload * 1.5);
+    var wk = c.periods.weekly.snap;
+    var base = wk.followers - wk.delta;
+    var dp = base > 0 ? wk.delta / base : 0;
+    if (dp < 0) s += Math.min(35, -dp * 500);
+    var vpf = c.followers > 0 ? wk.views / c.followers : 0;
+    s += Math.max(0, 0.3 - vpf) * 60;
+    return s;
+  }
+
+  function renderAlerts() {
+    var P = PINFO[state.period];
+    var list = CH.filter(function (c) { return c.status === 'alert'; })
+      .sort(function (a, b) { return severity(b) - severity(a); });
+    var show = list.slice(0, 6);
+
+    $('#alertTag').textContent = list.length;
+    $('#alertHint').textContent = list.length ? '우선 확인 ' + show.length + '개 · 판정은 주간 기준' : '이번 주 이상 신호 없음';
+
+    $('#alertList').innerHTML = show.length ? show.map(function (c) {
+      var reasons = c.reasons.map(function (r) {
+        return '<span class="chip ' + (REASON_CLASS[r] || 'r-warn') + '">' + r + '</span>';
+      }).join('');
+      var action = c.reasons.length ? (REASON_ACTION[c.reasons[0]] || '확인 필요') : '확인 필요';
+      return '<button class="alert-row" data-id="' + c.id + '" type="button">' +
+        '<span class="alert-main"><strong>' + esc(c.branch) + '</strong><span>' + esc(c.handle || '아이디 없음') + ' · ' + esc(c.manager) + '</span></span>' +
+        '<span class="alert-chips">' + reasons + '</span>' +
+        '<span class="alert-meta"><span>' + c.daysSinceLastUpload + '일</span><span>' + signed(c.pv.delta) + '명</span><span style="color:var(--faint)">' + action + '</span></span>' +
+        '<span class="arrow">›</span>' +
+      '</button>';
+    }).join('') : '<div class="empty"><strong>지금은 관리가 필요한 채널이 없습니다</strong>모든 채널이 정상 주기로 운영 중입니다.</div>';
+  }
+
+  /* ---------------- table ---------------- */
+  function cols() {
+    var P = PINFO[state.period];
+    return [
+      { key: 'name', label: '지점 / 채널', cls: 'c-name', sort: 'name' },
+      { key: 'hq', label: '담당', cls: 'c-hq' },
+      { key: 'followers', label: '팔로워', num: true, sort: 'followers' },
+      { key: 'delta', label: P.deltaLabel, num: true, sort: 'delta' },
+      { key: 'views', label: P.viewsLabel, num: true, sort: 'views' },
+      { key: 'upload', label: '업로드', num: true, sort: 'upload' },
+      { key: 'click', label: '링크 클릭', num: true, sort: 'click' },
+      { key: 'saves', label: '저장', num: true, sort: 'saves' },
+      { key: 'days', label: '미업로드', num: true, sort: 'days' },
+      { key: 'status', label: '상태' }
+    ];
+  }
+
+  function statusChip(c) {
+    return '<span class="chip s-' + c.status + '">' + STATUS_LABEL[c.status] + '</span>';
+  }
+
+  function currentList() {
+    var q = state.q.trim().toLowerCase().replace(/^@/, '');
+    var list = CH.filter(function (c) {
+      if (state.hq !== 'all' && c.region !== state.hq) return false;
+      if (state.manager !== 'all' && c.manager !== state.manager) return false;
+      if (state.status !== 'all' && c.status !== state.status) return false;
+      if (q) {
+        var hay = (c.branch + ' ' + c.handle.replace('@', '') + ' ' + c.manager).toLowerCase();
+        if (hay.indexOf(q) === -1) return false;
+      }
+      return true;
+    });
+    var get = SORT_GET[state.sort] || SORT_GET.followers;
+    list.sort(function (a, b) {
+      var va = get(a), vb = get(b);
+      if (typeof va === 'string') return va.localeCompare(vb, 'ko') * state.dir;
+      return (va - vb) * state.dir;
+    });
+    return list;
+  }
+
+  function renderTable() {
+    var COLS = cols();
+    var P = PINFO[state.period];
+    var list = currentList();
+    var total = list.length;
+    var pages = Math.max(1, Math.ceil(total / state.pageSize));
+    if (state.page > pages) state.page = pages;
+    if (state.page < 1) state.page = 1;
+    var start = (state.page - 1) * state.pageSize;
+    var slice = list.slice(start, start + state.pageSize);
+
+    var counts = { all: CH.length, top: 0, normal: 0, alert: 0 };
+    CH.forEach(function (c) { counts[c.status]++; });
+    $('#nAll').textContent = counts.all;
+    $('#nTop').textContent = counts.top;
+    $('#nNormal').textContent = counts.normal;
+    $('#nAlert').textContent = counts.alert;
+
+    $('#thead').innerHTML = COLS.map(function (c) {
+      var inner = c.sort
+        ? '<button class="th-btn ' + (state.sort === c.sort ? 'on' : '') + '" data-sort="' + c.sort + '" type="button">' + c.label +
+            (state.sort === c.sort ? '<span class="dir">' + (state.dir < 0 ? '▼' : '▲') + '</span>' : '') + '</button>'
+        : c.label;
+      return '<div class="th' + (c.num ? ' num' : '') + '">' + inner + '</div>';
+    }).join('');
+
+    var filterOn = state.q || state.hq !== 'all' || state.manager !== 'all' || state.status !== 'all';
+    $('#resultLine').innerHTML = '<strong>' + fmt(total) + '</strong>개 채널' +
+      (filterOn ? '<span>· 전체 ' + fmt(CH.length) + '개 중</span>' : '<span>· ' + regionNames().length + '개 담당</span>') +
+      '<span>· ' + (state.sort === 'name' ? '지점명 가나다순' : sortLabel(state.sort) + ' ' + (state.dir < 0 ? '높은 순' : '낮은 순')) + '</span>' +
+      '<span>· ' + P.name + ' 기준</span>';
+
+    if (!slice.length) {
+      $('#tbody').innerHTML = '<div class="empty"><strong>조건에 맞는 채널이 없습니다</strong>검색어나 필터를 바꿔 보세요.</div>';
+    } else {
+      $('#tbody').innerHTML = slice.map(function (c) {
+        var deltaCls = c.pv.delta >= 0 ? 'up' : 'down';
+        var upCls = c.pv.uploadRate >= 1 ? 'ok-txt' : (c.pv.uploadRate < 0.7 ? 'warn-txt' : '');
+        var dayCls = c.daysSinceLastUpload >= 7 ? 'warn-txt' : '';
+        return '<div class="trow" data-id="' + c.id + '" role="button" tabindex="0" aria-label="' + esc(c.branch) + ' 상세 보기">' +
+          '<div class="tc c-name"><strong>' + esc(c.branch) + '</strong><span class="sub">' + esc(c.handle || '아이디 없음') + ' · ' + esc(c.manager) + '</span><span class="sub sub-hq">· ' + esc(c.region) + '</span></div>' +
+          '<div class="tc c-hq" data-l="담당">' + esc(c.region) + '</div>' +
+          '<div class="tc num" data-l="팔로워">' + fmt(c.followers) + '</div>' +
+          '<div class="tc num" data-l="' + P.deltaLabel + '"><span class="' + deltaCls + '">' + signed(c.pv.delta) + '</span><em class="pct">' + pctSigned(c.pv.deltaPct, state.period === 'daily' ? 2 : 1) + '</em></div>' +
+          '<div class="tc num" data-l="' + P.viewsLabel + '">' + fmt(c.pv.views) + '</div>' +
+          '<div class="tc num" data-l="업로드"><span class="' + upCls + '">' + Math.round(c.pv.uploadRate * 100) + '%</span><em class="pct">' + c.pv.uploads + '/' + c.pv.target + '건</em></div>' +
+          '<div class="tc num" data-l="링크 클릭">' + pct(c.pv.clickRate) + '<em class="pct">' + fmt(c.pv.clicks) + '회</em></div>' +
+          '<div class="tc num" data-l="저장">' + fmt(c.pv.saves) + '</div>' +
+          '<div class="tc num" data-l="미업로드"><span class="' + dayCls + '">' + c.daysSinceLastUpload + '일</span></div>' +
+          '<div class="tc row-status" data-l="상태">' + statusChip(c) + '</div>' +
+        '</div>';
+      }).join('');
+    }
+
+    renderPager(total, start, slice.length, pages);
+  }
+
+  function renderPager(total, start, shown, pages) {
+    var info = total
+      ? '<strong>' + fmt(start + 1) + '–' + fmt(start + shown) + '</strong> / ' + fmt(total) + '개'
+      : '0개';
+    var btns = ['<button data-page="' + (state.page - 1) + '" type="button" ' + (state.page <= 1 ? 'disabled' : '') + ' aria-label="이전 페이지">‹</button>'];
+    var win = 1, p;
+    var startPage = Math.max(1, state.page - win);
+    var endPage = Math.min(pages, state.page + win);
+    if (startPage > 1) {
+      btns.push('<button data-page="1" type="button" class="' + (state.page === 1 ? 'on' : '') + '">1</button>');
+      if (startPage > 2) btns.push('<span class="gap">…</span>');
+    }
+    for (p = startPage; p <= endPage; p++) {
+      btns.push('<button data-page="' + p + '" type="button" class="' + (p === state.page ? 'on' : '') + '">' + p + '</button>');
+    }
+    if (endPage < pages) {
+      if (endPage < pages - 1) btns.push('<span class="gap">…</span>');
+      btns.push('<button data-page="' + pages + '" type="button" class="' + (state.page === pages ? 'on' : '') + '">' + pages + '</button>');
+    }
+    btns.push('<button data-page="' + (state.page + 1) + '" type="button" ' + (state.page >= pages ? 'disabled' : '') + ' aria-label="다음 페이지">›</button>');
+    $('#pager').innerHTML = '<span class="info">' + info + ' · ' + state.pageSize + '개씩</span><span class="pages">' + btns.join('') + '</span>';
+  }
+
+  /* ---------------- CSV ---------------- */
+  function statusText(c) {
+    if (c.status === 'alert') return '주의(' + c.reasons.join('/') + ')';
+    return STATUS_LABEL[c.status];
+  }
+  function downloadCsv() {
+    var P = PINFO[state.period];
+    var list = currentList();
+    var head = ['담당', '지점', '인스타그램', '담당자', '기간', '팔로워', P.deltaLabel, '증감률(%)',
+      P.viewsLabel, '프로필 방문', '링크 클릭', '클릭 전환율(%)', '업로드', '목표', '이행률(%)',
+      '미업로드 경과일', '저장', '비팔로워 도달(%)', '상태'];
+    var rows = list.map(function (c) {
+      return [c.region, c.branch, c.handle, c.manager, P.name, c.followers, c.pv.delta,
+        (c.pv.deltaPct * 100).toFixed(2), c.pv.views, c.pv.visits, c.pv.clicks,
+        (c.pv.clickRate * 100).toFixed(1), c.pv.uploads, c.pv.target,
+        Math.round(c.pv.uploadRate * 100), c.daysSinceLastUpload, c.pv.saves,
+        c.nonFollowerReachPct, statusText(c)];
+    });
+    var cell = function (v) {
+      var s = String(v == null ? '' : v);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    var csv = '\uFEFF' + [head].concat(rows).map(function (r) { return r.map(cell).join(','); }).join('\r\n');
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '인스타채널_' + String(META.asOf).replace(/-/g, '') + '_' + P.label + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(fmt(list.length) + '개 채널 CSV를 내려받았습니다 (' + P.label + ')');
+  }
+
+  /* ---------------- CSV 업로드 · 양식 다운로드 · 저장 ---------------- */
+  function sampleData(withPeriods) {
+    var k = withPeriods ? 'full' : 'lite';
+    if (!sampleCache[k]) sampleCache[k] = DC.build({ skipPeriods: !withPeriods });
+    return sampleCache[k];
+  }
+
+  function assign() {
+    var out = {}, i, o, k;
+    for (i = 0; i < arguments.length; i++) {
+      o = arguments[i];
+      if (!o) continue;
+      for (k in o) if (Object.prototype.hasOwnProperty.call(o, k)) out[k] = o[k];
+    }
+    return out;
+  }
+  function uKey(s) { return String(s == null ? '' : s).trim().replace(/^@+/, '').toLowerCase(); }
+  function nKey(s) { return String(s == null ? '' : s).replace(/\s+/g, '').toLowerCase(); }
+  function clampNum(v, a, b) { return Math.min(b, Math.max(a, +v || 0)); }
+  function stamp(iso) {
+    var d = iso ? new Date(iso) : new Date();
+    if (isNaN(d.getTime())) d = new Date();
+    var p = function (n) { return (n < 10 ? '0' : '') + n; };
+    return p(d.getMonth() + 1) + '.' + p(d.getDate()) + ' ' + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function encLabel(enc) {
+    if (enc === 'euc-kr') return 'CP949 자동 인식';
+    if (enc === 'utf-16le' || enc === 'utf-16be') return 'UTF-16 자동 인식';
+    return 'UTF-8';
+  }
+
+  /* CSV에 없던 새 채널의 빈 칸 — 팔로워 규모에서 무난하게 추정 */
+  function estimateOf(followers) {
+    var f = Math.max(80, +followers || 1200);
+    return {
+      followerDelta7d: Math.round(f * 0.008),
+      views7d: Math.round(f * 1.05),
+      weeklyUploads: 2,
+      weeklyTarget: 3,
+      daysSinceLastUpload: 3,
+      profileVisits: Math.round(f * 0.03),
+      linkClicks: Math.max(1, Math.round(f * 0.03 * 0.08)),
+      saves: Math.round(f * 0.02),
+      shares: Math.round(f * 0.006),
+      nonFollowerReachPct: 42
+    };
+  }
+
+  /* CSV 한 행 + (있으면) 내장 채널 원본 → 지표·기간 시계열이 붙은 채널 */
+  function makeChannel(r, src) {
+    var v = r.values || {};
+    var followers = Math.max(0, (v.followers != null && isFinite(+v.followers)) ? Math.round(+v.followers) : (src ? +src.followers || 0 : 1200));
+    var est = src ? null : estimateOf(followers);
+    var pick = function (k, sk) {
+      if (v[k] != null && isFinite(+v[k])) return Math.round(+v[k]);
+      if (src) return +src[sk] || 0;
+      return est[sk];
+    };
+    var user = String(r.username || (src ? src.username : '')).trim();
+    var name = String(r.name || (src ? src.branch : '')).trim();
+    var region = String(r.region || (src ? src.region : '미지정')).trim() || '미지정';
+    var manager = (r.manager != null ? DC.cleanManager(r.manager) : (src ? src.manager : DC.UNASSIGNED));
+
+    var ch = {
+      username: user,
+      branch: name || user || '이름 없는 채널',
+      manager: manager,
+      region: region,
+      followers: followers,
+      followerDelta7d: pick('follower_delta_7d', 'followerDelta7d'),
+      views7d: Math.max(0, pick('views_7d', 'views7d')),
+      weeklyUploads: clampNum(pick('weekly_uploads', 'weeklyUploads'), 0, 40),
+      weeklyTarget: clampNum(pick('weekly_target', 'weeklyTarget'), 0, 40),
+      daysSinceLastUpload: clampNum(pick('days_since_upload', 'daysSinceLastUpload'), 0, 400),
+      profileVisits: Math.max(0, pick('profile_visits', 'profileVisits')),
+      linkClicks: Math.max(0, pick('link_clicks', 'linkClicks')),
+      saves: Math.max(0, pick('saves', 'saves')),
+      shares: Math.max(0, pick('shares', 'shares')),
+      nonFollowerReachPct: clampNum(pick('non_follower_reach_pct', 'nonFollowerReachPct'), 0, 100)
+    };
+    ch.handle = user ? '@' + user : '';
+    ch.periods = DC.makePeriods({
+      asOf: META.asOf,
+      followers: ch.followers,
+      followerDelta7d: ch.followerDelta7d,
+      followerDelta1d: (v.follower_delta_1d != null && isFinite(+v.follower_delta_1d)) ? Math.round(+v.follower_delta_1d) : null,
+      views7d: ch.views7d,
+      weeklyUploads: ch.weeklyUploads,
+      weeklyTarget: ch.weeklyTarget,
+      daysSinceLastUpload: ch.daysSinceLastUpload,
+      profileVisits: ch.profileVisits,
+      linkClicks: ch.linkClicks,
+      saves: ch.saves,
+      shares: ch.shares
+    }, user || ch.branch);
+    return ch;
+  }
+
+  function resetFilters() {
+    state.q = '';
+    state.hq = 'all';
+    state.manager = 'all';
+    state.status = 'all';
+    state.page = 1;
+    state.rtFocus = [];
+    state.rtIndex = null;
+  }
+
+  /* 데이터를 갈아끼우고 화면·뱃지·각주를 한 번에 다시 그린다 */
+  function showChannels(list, meta) {
+    META = assign({ source: 'sample', asOf: DC.AS_OF }, meta || {}, { count: list.length });
+    CH = list.map(enrich);
+    resetFilters();
+    applyPeriod();
+    $('#tabAllCount').textContent = fmt(CH.length);
+    var lblEl = $('#tabAllLabel');
+    if (lblEl) lblEl.textContent = fmt(CH.length);
+    buildFilters();
+    syncControls();
+    refreshAll();
+    updateBadge();
+    updateFoot();
+    if ($('#drawer').classList.contains('open')) closeDrawer();
+  }
+
+  function applyCsvRecords(records, info) {
+    info = info || {};
+    var base = sampleData(false).channels;
+    var byUser = {}, byName = {};
+    base.forEach(function (c) {
+      if (c.username) byUser[uKey(c.username)] = c;
+      byName[nKey(c.branch)] = c;
+    });
+
+    META = assign({}, META, { asOf: DC.AS_OF });
+
+    var seen = {}, out = [], matched = 0, added = 0, dup = 0;
+    records.forEach(function (r) {
+      var u = uKey(r.username), nm = nKey(r.name);
+      var src = (u && byUser[u]) || (nm && byName[nm]) || null;
+      var sid = src ? (uKey(src.username) || 'n:' + nKey(src.branch)) : '';
+      if (src && seen[sid]) { dup++; return; }
+      if (src) { seen[sid] = 1; matched++; } else { added++; }
+      out.push(makeChannel(r, src));
+    });
+    if (!out.length) return null;
+
+    showChannels(out, {
+      source: 'csv',
+      fileName: info.fileName || '',
+      encoding: info.encoding || 'utf-8',
+      savedAt: info.savedAt || new Date().toISOString(),
+      matched: matched,
+      added: added,
+      dup: dup
+    });
+    return { total: out.length, matched: matched, added: added, dup: dup };
+  }
+
+  function updateBadge() {
+    var badge = $('#sourceBadge'), txt = $('#sourceText'), reset = $('#resetBtn');
+    if (!badge || !txt) return;
+    badge.classList.toggle('live', META.source === 'json' || META.source === 'csv');
+    if (META.source === 'csv') {
+      txt.textContent = 'CSV 반영 · ' + fmt(CH.length) + '개 채널 (' + stamp(META.savedAt) + ')';
+      badge.setAttribute('title', (META.fileName ? META.fileName + ' · ' : '') + encLabel(META.encoding) +
+        ' · 빈 칸은 샘플/추정값 유지 · 새로고침해도 유지');
+    } else if (META.source === 'json') {
+      txt.textContent = '실제 채널 ' + fmt(CH.length) + '개 · data.json 연동';
+      badge.setAttribute('title', 'data.json 수치를 읽어왔습니다');
+    } else {
+      txt.textContent = '실제 채널 ' + fmt(CH.length) + '개 반영 · 수치는 샘플';
+      badge.setAttribute('title', '채널 목록·담당·담당자는 실제 리스트, 팔로워·조회수는 샘플 · CSV 업로드로 실제 수치 반영');
+    }
+    if (reset) reset.classList.toggle('hidden', META.source !== 'csv');
+  }
+
+  function updateFoot() {
+    var el = $('#footNote');
+    if (!el) return;
+    if (META.source === 'csv') {
+      var extra = [];
+      if (META.added) extra.push('새 채널 ' + fmt(META.added) + '개 추가');
+      if (META.dup) extra.push('중복 ' + fmt(META.dup) + '개 건너뜀');
+      el.innerHTML = '<b>CSV 반영 · ' + fmt(CH.length) + '개 채널</b> · 올린 파일 <b>' + esc(META.fileName || 'CSV') + '</b> (' +
+        encLabel(META.encoding) + ', ' + stamp(META.savedAt) + ' 기준)' + (extra.length ? ' · ' + extra.join(' · ') : '') +
+        ' · 파일에 없는 칸은 채널별 샘플/추정값을 그대로 씁니다. <b>샘플 초기화</b>를 누르면 원래 300개 샘플 데이터로 돌아갑니다.';
+    } else if (META.source === 'json') {
+      el.innerHTML = '<b>data.json 연동</b> · 실제 채널 ' + fmt(CH.length) + '개 · 같은 폴더의 data.json 수치를 읽어왔습니다.';
+    } else {
+      el.innerHTML = '<b>실제 채널 ' + fmt(CH.length) + '개 반영 · 수치는 샘플</b> · 지점명·@아이디·담당·담당자는 전달받은 실제 리스트 그대로이고, 팔로워·조회수 같은 수치는 화면 확인용 샘플입니다. ' +
+        '엑셀에서 고친 수치를 올리면 <b>CSV 업로드</b>(한글 파일 CP949도 자동 인식), 빈 양식은 <b>양식 다운로드</b>로 받을 수 있습니다.';
+    }
+  }
+
+  /* ---------- 브라우저 저장 (새로고침해도 올린 CSV 유지) ---------- */
+  function storeSave(records, info) {
+    try {
+      var payload = {
+        v: 1,
+        savedAt: info.savedAt,
+        fileName: info.fileName,
+        encoding: info.encoding,
+        records: records.map(function (r) {
+          return { u: r.username, n: r.name, r: r.region, m: r.manager, v: r.values };
+        })
+      };
+      localStorage.setItem(CSV_KEY, JSON.stringify(payload));
+      return true;
+    } catch (e) { return false; }
+  }
+  function storeLoad() {
+    try {
+      var raw = localStorage.getItem(CSV_KEY);
+      if (!raw) return null;
+      var o = JSON.parse(raw);
+      if (!o || o.v !== 1 || !Array.isArray(o.records) || !o.records.length) return null;
+      return o;
+    } catch (e) { return null; }
+  }
+  function storeClear() {
+    try { localStorage.removeItem(CSV_KEY); } catch (e) {}
+  }
+  function recordsFromStored(list) {
+    return (list || []).map(function (r) {
+      return {
+        username: String(r.u || ''),
+        name: String(r.n || ''),
+        region: String(r.r || ''),
+        manager: (r.m == null ? null : String(r.m)),
+        values: r.v || {}
+      };
+    }).filter(function (r) { return r.username || r.name; });
+  }
+
+  /* ---------- 양식 다운로드 (현재 값이 채워진 300개) ---------- */
+  function downloadTemplate() {
+    var head = CsvCore.COLUMNS;
+    var rows = CH.map(function (c) {
+      var day = (c.periods && c.periods.daily) ? c.periods.daily.snap.delta : 0;
+      return [c.username, c.branch, c.region, c.manager, c.followers, day, c.followerDelta7d,
+        c.views7d, c.weeklyUploads, c.weeklyTarget, c.daysSinceLastUpload, c.profileVisits,
+        c.linkClicks, c.saves, c.shares, c.nonFollowerReachPct];
+    });
+    var cell = function (v) {
+      var s = String(v == null ? '' : v);
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    var csv = '\uFEFF' + [head].concat(rows).map(function (r) { return r.map(cell).join(','); }).join('\r\n') + '\r\n';
+    var blob = new Blob([csv], { type: 'text/csv;charset=utf-8' });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement('a');
+    a.href = url;
+    a.download = '인스타채널_업로드양식_' + String(META.asOf).replace(/-/g, '') + '.csv';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
+    toast(fmt(rows.length) + '개 채널 양식(csv)을 내려받았습니다 · 수치만 고쳐서 올리면 됩니다');
+  }
+
+  /* ---------- 업로드 ---------- */
+  function handleCsvFile(file) {
+    if (!file) return;
+    if (/\.(xlsx|xls|numbers|hwp|hwpx|pdf)$/i.test(file.name)) {
+      toast('엑셀 파일은 ‘다른 이름으로 저장 → CSV UTF-8’로 저장한 뒤 올려 주세요');
+      return;
+    }
+    if (file.size > 8 * 1024 * 1024) { toast('파일이 너무 큽니다 · 8MB 이하 CSV만 올릴 수 있습니다'); return; }
+    var reader = new FileReader();
+    reader.onload = function () {
+      var res, parsed;
+      try {
+        res = CsvCore.decode(new Uint8Array(reader.result));
+        parsed = CsvCore.toRecords(CsvCore.parse(res.text));
+      } catch (err) {
+        toast('CSV를 읽지 못했습니다 · ' + ((err && err.message) || '형식을 확인해 주세요'));
+        return;
+      }
+      if (!parsed.hasKey) { toast('아이디(username)나 지점명(display_name) 열이 있는 CSV가 필요합니다'); return; }
+      if (!parsed.records.length) { toast('값이 들어 있는 행을 찾지 못했습니다'); return; }
+
+      var savedAt = new Date().toISOString();
+      var out = applyCsvRecords(parsed.records, { fileName: file.name, encoding: res.encoding, savedAt: savedAt });
+      if (!out) { toast('채널을 만들지 못했습니다 · 행 형식을 확인해 주세요'); return; }
+      var stored = storeSave(parsed.records, { fileName: file.name, encoding: res.encoding, savedAt: savedAt });
+
+      var msg = fmt(out.total) + '개 채널에 CSV를 반영했습니다';
+      if (out.added) msg += ' · 새 채널 ' + fmt(out.added) + '개';
+      if (res.encoding === 'euc-kr') msg += ' · CP949 자동 인식';
+      if (!stored) msg += ' · 이 브라우저는 저장을 막아 새로고침하면 사라집니다';
+      toast(msg);
+    };
+    reader.onerror = function () { toast('파일을 읽지 못했습니다'); };
+    reader.readAsArrayBuffer(file);
+  }
+
+  function resetToSample() {
+    storeClear();
+    var built = DC.build({});
+    showChannels(built.channels, { source: 'sample', asOf: built.asOf });
+    toast('샘플 데이터(300개 채널)로 되돌렸습니다');
+  }
+
+  /* ---------------- drawer ---------------- */
+  function barsSvg(values, labels) {
+    var uid = 'bg' + (chartUid++);
+    var W = 340, H = 118, padX = 6, padT = 20, padB = 18;
+    var max = Math.max.apply(null, values.concat([1]));
+    var n = values.length;
+    var gap = n > 10 ? 3 : (n > 7 ? 4.5 : 6);
+    var bw = (W - padX * 2 - gap * (n - 1)) / n;
+    var showAll = n <= 8;
+    var bars = '';
+    values.forEach(function (v, i) {
+      var bh = Math.max(3, (v / max) * (H - padT - padB));
+      var x = padX + i * (bw + gap);
+      var y = H - padB - bh;
+      bars += '<rect x="' + x.toFixed(1) + '" y="' + y.toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + bh.toFixed(1) +
+        '" rx="3" fill="url(#' + uid + ')" opacity="' + (i === n - 1 ? 1 : 0.72) + '"/>';
+      if (showAll || i === n - 1) {
+        var label = v >= 10000 ? (v / 10000).toFixed(1) + '만' : (v >= 1000 ? (v / 1000).toFixed(1) + 'k' : String(v));
+        bars += '<text class="vl" x="' + (x + bw / 2).toFixed(1) + '" y="' + (y - 4).toFixed(1) + '" text-anchor="middle">' + label + '</text>';
+      }
+    });
+    var step = Math.ceil(n / (n > 10 ? 7 : n));
+    var axis = labels.map(function (l, i) {
+      if (i % step !== 0 && i !== n - 1) return '';
+      if (i !== n - 1 && (n - 1 - i) < step) return '';
+      var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+      return '<text class="ax' + (i === n - 1 ? ' last' : '') + '" x="' + (padX + i * (bw + gap) + bw / 2).toFixed(1) + '" y="' + (H - 4) + '" text-anchor="' + anchor + '">' + esc(l) + '</text>';
+    }).join('');
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="조회수 추이">' +
+      '<defs><linearGradient id="' + uid + '" x1="0" y1="1" x2="0" y2="0">' +
+      '<stop offset="0" stop-color="#cfe6ab"/><stop offset="1" stop-color="#5d8f22"/></linearGradient></defs>' +
+      bars + axis + '</svg>';
+  }
+
+  function lineSvg(values, labels) {
+    var W = 340, H = 104, padX = 8, padT = 12, padB = 20;
+    var n = values.length;
+    var min = Math.min.apply(null, values);
+    var max = Math.max.apply(null, values);
+    var edge = Math.max((max - min) * 0.18, max * 0.003, 1);
+    var lo = min - edge, hi = max + edge;
+    var span = (hi - lo) || 1;
+    var pts = values.map(function (v, i) {
+      var x = padX + (i / Math.max(1, n - 1)) * (W - padX * 2);
+      var y = padT + (1 - (v - lo) / span) * (H - padT - padB);
+      return [x, y];
+    });
+    var line = pts.map(function (p) { return p[0].toFixed(1) + ',' + p[1].toFixed(1); }).join(' ');
+    var area = padX + ',' + (H - padB) + ' ' + line + ' ' + (W - padX) + ',' + (H - padB);
+    var last = pts[pts.length - 1];
+    var step = Math.ceil(n / (n > 10 ? 7 : n));
+    var axis = labels.map(function (l, i) {
+      if (i % step !== 0 && i !== n - 1) return '';
+      if (i !== n - 1 && (n - 1 - i) < step) return '';
+      var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+      return '<text class="ax' + (i === n - 1 ? ' last' : '') + '" x="' + pts[i][0].toFixed(1) + '" y="' + (H - 5) + '" text-anchor="' + anchor + '">' + esc(l) + '</text>';
+    }).join('');
+    return '<svg class="chart" viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="팔로워 추이">' +
+      '<polygon points="' + area + '" fill="rgba(127,181,58,.17)"/>' +
+      '<polyline points="' + line + '" fill="none" stroke="#4d791d" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<circle cx="' + last[0].toFixed(1) + '" cy="' + last[1].toFixed(1) + '" r="3.2" fill="#fff" stroke="#4d791d" stroke-width="2"/>' +
+      axis + '</svg>';
+  }
+
+  function igUrl(c) {
+    var u = c.username || String(c.handle || '').replace(/^@/, '');
+    return u ? 'https://www.instagram.com/' + encodeURIComponent(u) + '/' : '';
+  }
+  function igLink(c) {
+    var url = igUrl(c);
+    if (!url) return '<span class="ig-none">아이디 없음</span>';
+    return '<a class="ig-link" href="' + url + '" target="_blank" rel="noopener">' + esc(c.handle) +
+      '<span class="ig-arrow" aria-hidden="true">↗</span></a>';
+  }
+
+  function drawerHtml(c) {
+    var P = PINFO[state.period];
+    var ps = c.ps, pv = c.pv;
+    var deltaCls = pv.delta >= 0 ? 'up' : 'down';
+    var reasons = c.reasons.filter(function (r) { return r !== '우수'; }).map(function (r) {
+      return '<span class="chip ' + (REASON_CLASS[r] || 'r-warn') + '">' + r + '</span>';
+    }).join('');
+
+    var periodSeg = PKEYS.map(function (k) {
+      return '<button type="button" data-period="' + k + '" class="' + (k === state.period ? 'on' : '') + '">' + PINFO[k].label + '</button>';
+    }).join('');
+
+    var funnel = [
+      { label: P.shortName + ' 조회', v: pv.views },
+      { label: '프로필 방문', v: pv.visits },
+      { label: '링크 클릭', v: pv.clicks }
+    ];
+    var base = Math.max(1, pv.views);
+    var funnelHtml = funnel.map(function (f, i) {
+      var ratio = f.v / base;
+      var step = i === 0 ? 1 : (funnel[i - 1].v ? f.v / funnel[i - 1].v : 0);
+      var width = i === 0 ? 100 : Math.max(6, Math.sqrt(Math.max(0, ratio)) * 100);
+      var share = i === 0 ? '전체' : pct(step, 1) + ' 전환';
+      return '<div class="fn-row">' +
+        '<span class="fn-label">' + f.label + '</span>' +
+        '<span class="fn-track"><span class="fn-fill" style="width:' + width.toFixed(1) + '%"></span></span>' +
+        '<span class="fn-val">' + fmt(f.v) + '<em>' + share + '</em></span>' +
+      '</div>';
+    }).join('');
+
+    var uploadPct = Math.min(100, pv.uploadRate * 100);
+    var uploadState = c.daysSinceLastUpload >= 7
+      ? '<span class="down">7일 이상 미업로드</span>'
+      : '<span class="up">정상 업로드 주기</span>';
+    var prevFollower = pv.followers - pv.delta;
+    var range = ps.ranges[ps.ranges.length - 1];
+    var rangeText = state.period === 'daily' ? range[1] : range.join('~');
+    var prevLabel = ps.ranges.length > 1
+      ? (state.period === 'daily' ? ps.ranges[ps.ranges.length - 2][1] : range[0])
+      : range[0];
+
+    return '<div class="dw-head">' +
+        '<div>' +
+          '<div class="dw-chips">' + statusChip(c) + reasons + '</div>' +
+          '<h2>' + esc(c.branch) + '</h2>' +
+          '<p class="dw-sub">' + igLink(c) + ' · ' + esc(c.manager) + ' · ' + esc(c.region) + '</p>' +
+        '</div>' +
+        '<button class="icon-btn dw-close" type="button" data-close aria-label="닫기">✕</button>' +
+      '</div>' +
+      '<div class="dw-body">' +
+        '<div class="dw-period"><span>기간</span><span class="seg" role="group" aria-label="기간 전환">' + periodSeg + '</span></div>' +
+        '<section class="dw-sec">' +
+          '<div class="dw-sec-head"><h3>' + P.chartName + ' 조회수 <em class="dw-range">' + rangeText + '</em></h3><span class="dw-big">' + fmt(pv.views) + '<em>회</em></span></div>' +
+          barsSvg(ps.views, ps.labels) +
+          '<div class="dw-foot"><span>' + P.prevWord + ' ' + fmt(pv.prevViews) + '회</span><span>비팔로워 도달 ' + c.nonFollowerReachPct + '%</span></div>' +
+        '</section>' +
+        '<section class="dw-sec">' +
+          '<div class="dw-sec-head"><h3>' + P.chartName + ' 팔로워 추이</h3><span class="dw-big ' + deltaCls + '">' + signed(pv.delta) + '<em>명</em></span></div>' +
+          lineSvg(ps.followers, ps.labels) +
+          '<div class="dw-foot"><span>' + prevLabel + ' 전 ' + fmt(prevFollower) + '</span><span>' + range[1] + ' ' + fmt(pv.followers) + ' (' + pctSigned(pv.deltaPct, state.period === 'daily' ? 2 : 1) + ')</span></div>' +
+        '</section>' +
+        '<section class="dw-sec">' +
+          '<h3>영업 전환 지표 · ' + P.name + '</h3>' +
+          '<div class="metrics">' +
+            '<div class="m"><span>팔로워</span><strong>' + fmt(pv.followers) + '<em>명</em></strong></div>' +
+            '<div class="m"><span>' + P.deltaLabel + '</span><strong class="' + deltaCls + '">' + signed(pv.delta) + '<em>명</em></strong></div>' +
+            '<div class="m"><span>' + P.shortName + ' 조회수</span><strong>' + fmt(pv.views) + '<em>회</em></strong></div>' +
+            '<div class="m"><span>최근 30일 조회</span><strong>' + fmt(c.views30d) + '<em>회</em></strong></div>' +
+            '<div class="m"><span>프로필 방문</span><strong>' + fmt(pv.visits) + '<em>회</em></strong></div>' +
+            '<div class="m"><span>링크 클릭</span><strong>' + fmt(pv.clicks) + '<em>회</em></strong></div>' +
+            '<div class="m"><span>클릭 전환율</span><strong>' + pct(pv.clickRate) + '</strong></div>' +
+            '<div class="m"><span>저장 · 공유</span><strong>' + fmt(pv.saves) + ' · ' + fmt(pv.shares) + '</strong></div>' +
+          '</div>' +
+          '<div class="funnel">' + funnelHtml + '</div>' +
+        '</section>' +
+        '<section class="dw-sec upload-box">' +
+          '<h3>업로드 현황 · ' + P.name + '</h3>' +
+          '<div class="ub-top"><span>' + P.uploadWord + ' 업로드</span><strong>' + pv.uploads + ' / ' + pv.target + '건</strong></div>' +
+          '<div class="bar ' + (uploadPct >= 100 ? '' : uploadPct < 70 ? 'bad' : 'warn') + '"><i style="width:' + uploadPct.toFixed(1) + '%"></i></div>' +
+          '<div class="ub-foot"><span>최근 업로드 ' + (c.daysSinceLastUpload === 0 ? '오늘' : c.daysSinceLastUpload + '일 전') + '</span>' + uploadState + '</div>' +
+        '</section>' +
+      '</div>' +
+      '<div class="dw-actions">' +
+        (igUrl(c) ? '<a class="btn primary" href="' + igUrl(c) + '" target="_blank" rel="noopener">인스타 열기</a>' : '') +
+        '<button class="btn" type="button" id="copyBtn">요약 복사</button>' +
+        '<button class="btn" type="button" data-close>닫기</button>' +
+      '</div>';
+  }
+
+  function summaryText(c) {
+    var P = PINFO[state.period];
+    var pv = c.pv;
+    return '[' + c.branch + '] 인스타그램 ' + P.label + ' 요약 (' + META.asOf + ')\n' +
+      '· 계정 ' + (c.handle || '아이디 없음') + (igUrl(c) ? ' (' + igUrl(c) + ')' : '') + '\n' +
+      '· 담당 ' + c.region + ' / 담당자 ' + c.manager + '\n' +
+      '· 기준 ' + P.name + ' (' + (state.period === 'daily' ? c.ps.ranges[c.ps.ranges.length - 1][1] : c.ps.ranges[c.ps.ranges.length - 1].join('~')) + ')\n' +
+      '· 팔로워 ' + fmt(pv.followers) + '명 (' + P.deltaLabel + ' ' + signed(pv.delta) + '명, ' + pctSigned(pv.deltaPct, state.period === 'daily' ? 2 : 1) + ')\n' +
+      '· 조회수 ' + fmt(pv.views) + '회 (최근 30일 ' + fmt(c.views30d) + '회)\n' +
+      '· 업로드 ' + pv.uploads + '/' + pv.target + '건, 최근 ' + c.daysSinceLastUpload + '일 전\n' +
+      '· 프로필 방문 ' + fmt(pv.visits) + ' → 링크 클릭 ' + fmt(pv.clicks) + ' (' + pct(pv.clickRate) + ')\n' +
+      '· 저장 ' + fmt(pv.saves) + ' · 공유 ' + fmt(pv.shares) + ' · 비팔로워 도달 ' + c.nonFollowerReachPct + '%' +
+      (c.reasons.length && c.status === 'alert' ? '\n· 상태: 주의 (' + c.reasons.join(', ') + ')' : '');
+  }
+
+  function byId(id) {
+    var c = null;
+    CH.forEach(function (x) { if (x.id === id) c = x; });
+    return c;
+  }
+
+  function openDrawer(id) {
+    var c = byId(id);
+    if (!c) return;
+    lastFocus = document.activeElement;
+    currentId = c.id;
+    $('#drawerBody').innerHTML = drawerHtml(c);
+    $('#drawer').classList.add('open');
+    $('#drawer').setAttribute('aria-hidden', 'false');
+    $('#backdrop').classList.add('show');
+    document.body.classList.add('lock');
+    var btn = $('#drawerBody .dw-close');
+    if (btn) btn.focus({ preventScroll: true });
+  }
+
+  function renderDrawerBody() {
+    var c = byId(currentId);
+    if (!c) return;
+    $('#drawerBody').innerHTML = drawerHtml(c);
+  }
+
+  function closeDrawer() {
+    $('#drawer').classList.remove('open');
+    $('#drawer').setAttribute('aria-hidden', 'true');
+    $('#backdrop').classList.remove('show');
+    document.body.classList.remove('lock');
+    if (lastFocus && lastFocus.focus) { try { lastFocus.focus({ preventScroll: true }); } catch (e) {} }
+  }
+
+  function toast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    clearTimeout(el._t);
+    el._t = setTimeout(function () { el.classList.remove('show'); }, 2200);
+  }
+
+  function copyText(text) {
+    var fallback = function () {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.top = '0';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) {}
+      ta.remove();
+      toast(ok ? '요약을 복사했습니다' : '복사에 실패했습니다');
+    };
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(function () { toast('요약을 복사했습니다'); }, fallback);
+    } else {
+      fallback();
+    }
+  }
+
+  /* ---------------- 담당별 추이 그래프 ---------------- */
+  var RTG = {};
+
+  function focusOn(name) {
+    return state.rtFocus.length === 0 || state.rtFocus.indexOf(name) >= 0;
+  }
+
+  function metricValueText(metric, v) {
+    var m = RT_METRICS[metric];
+    if (m.rate) return pct(v, 1);
+    return (Math.abs(v) >= 10000 ? numShort(v) : fmt(v)) + m.unit;
+  }
+  function axisText(metric, v) {
+    var m = RT_METRICS[metric];
+    if (m.rate) return (v * 100).toFixed(v * 100 < 10 ? 1 : 0) + '%';
+    return numShort(v);
+  }
+
+  function regionSeries(metric) {
+    var names = regionNames();
+    var buckets = PINFO[state.period].buckets;
+    return names.map(function (name, ri) {
+      var list = CH.filter(function (c) { return c.region === name; });
+      var values = [], k;
+      for (k = 0; k < buckets; k++) {
+        var val = 0;
+        if (metric === 'views') {
+          var vs = 0;
+          list.forEach(function (c) { vs += c.ps.views[k]; });
+          val = list.length ? vs / list.length : 0;
+        } else if (metric === 'delta') {
+          var ds = 0;
+          list.forEach(function (c) { ds += c.ps.deltas[k]; });
+          val = ds;
+        } else if (metric === 'upload') {
+          var us = 0;
+          list.forEach(function (c) { us += Math.min(1, c.pv.target ? c.ps.uploads[k] / c.pv.target : 0); });
+          val = list.length ? us / list.length : 0;
+        } else {
+          var cl = 0, vi = 0;
+          list.forEach(function (c) { cl += c.ps.clicks[k]; vi += c.ps.visits[k]; });
+          val = vi ? cl / vi : 0;
+        }
+        values.push(val);
+      }
+      return { name: name, color: regionColor(name, ri), count: list.length, values: values };
+    });
+  }
+
+  function niceScale(min, max, count) {
+    if (!(max > min)) max = min + Math.abs(min || 1) * 0.2 + 1;
+    var span = max - min;
+    var rough = span / count;
+    var mag = Math.pow(10, Math.floor(Math.log(rough) / Math.LN10));
+    var norm = rough / mag;
+    var step = (norm >= 7.5 ? 10 : norm >= 3.5 ? 5 : norm >= 1.5 ? 2 : 1) * mag;
+    var lo = Math.floor(min / step) * step;
+    var hi = Math.ceil(max / step) * step;
+    var ticks = [], v = lo, guard = 0;
+    while (v <= hi + step * 0.001 && guard++ < 12) { ticks.push(+v.toFixed(6)); v += step; }
+    return { lo: lo, hi: hi, ticks: ticks };
+  }
+
+  function renderRegionTrend() {
+    var box = $('#rtChart');
+    if (!box) return;
+    var W = Math.round(box.clientWidth || 0);
+    if (W < 120) return;
+
+    var metric = state.rtMetric;
+    var M = RT_METRICS[metric];
+    var meta = PINFO[state.period];
+    var series = regionSeries(metric);
+    var labels = (CH[0] && CH[0].ps.labels) || [];
+    var ranges = (CH[0] && CH[0].ps.ranges) || [];
+    var n = labels.length;
+    if (!n) return;
+
+    var all = [];
+    series.forEach(function (s) { s.values.forEach(function (v) { all.push(v); }); });
+    var min = Math.min.apply(null, all), max = Math.max.apply(null, all);
+    if (M.rate) { min = 0; max = Math.max(max, 0.02); }
+    else if (metric === 'delta') { min = Math.min(min, 0); max = Math.max(max, 1); }
+    else { max = Math.max(max, 1); min = Math.max(0, min - (max - min) * 0.12); }
+    var sc = niceScale(min, max, W < 520 ? 4 : 5);
+
+    var narrow = W < 520;
+    var padL = narrow ? 34 : 46, padR = narrow ? 8 : 14, padT = 12, padB = narrow ? 22 : 26;
+    var H = narrow ? 200 : 268;
+    var plotW = W - padL - padR, plotH = H - padT - padB;
+    var xs = [];
+    for (var k = 0; k < n; k++) xs.push(padL + (n === 1 ? plotW / 2 : (k / (n - 1)) * plotW));
+    var yOf = function (v) {
+      var t = (v - sc.lo) / ((sc.hi - sc.lo) || 1);
+      return padT + (1 - Math.max(0, Math.min(1, t))) * plotH;
+    };
+
+    var svg = '<svg class="rt-svg" viewBox="0 0 ' + W + ' ' + H + '" width="' + W + '" height="' + H + '" role="img" aria-label="담당별 ' + M.label + ' 추이">';
+
+    /* 가로 격자 + y축 눈금 */
+    sc.ticks.forEach(function (t) {
+      var y = yOf(t).toFixed(1);
+      svg += '<line x1="' + padL + '" y1="' + y + '" x2="' + (W - padR) + '" y2="' + y + '" stroke="rgba(32,36,27,.08)" stroke-width="1"/>';
+      svg += '<text class="ax" x="' + (padL - 6) + '" y="' + (+y + 3.2) + '" text-anchor="end">' + axisText(metric, t) + '</text>';
+    });
+    if (metric === 'delta' && sc.lo < 0 && sc.hi > 0) {
+      var zy = yOf(0).toFixed(1);
+      svg += '<line x1="' + padL + '" y1="' + zy + '" x2="' + (W - padR) + '" y2="' + zy + '" stroke="rgba(32,36,27,.26)" stroke-width="1" stroke-dasharray="2 3"/>';
+    }
+
+    /* x축 라벨 (좁으면 솎아냄) */
+    var maxLabels = narrow ? (n > 8 ? 4 : 5) : (n > 8 ? 7 : 8);
+    var stepL = Math.max(1, Math.ceil(n / maxLabels));
+    labels.forEach(function (l, i) {
+      if (i % stepL !== 0 && i !== n - 1) return;
+      if (i !== n - 1 && (n - 1 - i) < stepL * 0.6) return;
+      var anchor = i === 0 ? 'start' : (i === n - 1 ? 'end' : 'middle');
+      svg += '<text class="ax' + (i === n - 1 ? ' last' : '') + '" x="' + xs[i].toFixed(1) + '" y="' + (H - 6) + '" text-anchor="' + anchor + '">' + esc(l) + '</text>';
+    });
+
+    /* 선 — 흐린 선 먼저, 강조선 나중 */
+    var ordered = series.slice().sort(function (a, b) {
+      return (focusOn(a.name) ? 1 : 0) - (focusOn(b.name) ? 1 : 0);
+    });
+    ordered.forEach(function (s) {
+      var on = focusOn(s.name);
+      var pts = s.values.map(function (v, i) { return xs[i].toFixed(1) + ',' + yOf(v).toFixed(1); }).join(' ');
+      svg += '<polyline points="' + pts + '" fill="none" stroke="' + s.color + '" stroke-width="' + (on ? (state.rtFocus.length ? 2.6 : 2) : 1.6) + '"' +
+        ' stroke-linecap="round" stroke-linejoin="round" opacity="' + (on ? 1 : 0.16) + '"/>';
+      if (on && state.rtFocus.length) {
+        s.values.forEach(function (v, i) {
+          svg += '<circle cx="' + xs[i].toFixed(1) + '" cy="' + yOf(v).toFixed(1) + '" r="2.4" fill="#fff" stroke="' + s.color + '" stroke-width="1.8"/>';
+        });
+      }
+      var lastV = s.values[n - 1];
+      if (on) svg += '<circle cx="' + xs[n - 1].toFixed(1) + '" cy="' + yOf(lastV).toFixed(1) + '" r="' + (state.rtFocus.length ? 3.4 : 2.8) + '" fill="' + s.color + '" opacity=".9"/>';
+    });
+
+    svg += '<g id="rtHover"></g>';
+    svg += '</svg>';
+
+    box.innerHTML = svg;
+
+    RTG = {
+      W: W, H: H, padL: padL, padR: padR, padT: padT, padB: padB,
+      xs: xs, ys: yOf, series: series, labels: labels, ranges: ranges, metric: metric, n: n
+    };
+
+    /* 범례 칩 */
+    var legend = $('#rtLegend');
+    if (legend) {
+      var chips = series.map(function (s) {
+        var on = focusOn(s.name);
+        var cls = 'lg' + (state.rtFocus.length ? (on ? ' on' : ' dim') : '');
+        return '<button type="button" class="' + cls + '" data-region="' + esc(s.name) + '" aria-pressed="' + (state.rtFocus.indexOf(s.name) >= 0 ? 'true' : 'false') + '">' +
+          '<i style="background:' + s.color + '"></i><span class="nm">' + esc(s.name.replace(/담당$/, '')) + '</span>' +
+          '<span class="val">' + (M.rate ? pct(s.values[n - 1], 1) : numShort(s.values[n - 1])) + '</span></button>';
+      }).join('');
+      legend.innerHTML = chips +
+        '<button type="button" class="lg-all" id="rtAll"' + (state.rtFocus.length ? '' : ' disabled') + '>전체 보기</button>';
+    }
+    var note = $('#rtNote');
+    if (note) {
+      note.textContent = M.note + ' · ' + meta.name + ' 기준 · 선을 눌러 담당을 강조하고, 그래프를 눌러 시간대별 값을 봅니다';
+    }
+    hideTip();
+  }
+
+  function hideTip() {
+    var tip = $('#rtTip');
+    if (tip) { tip.classList.remove('show'); tip.classList.remove('stacked'); }
+    var g = $('#rtHover');
+    if (g) g.innerHTML = '';
+    state.rtIndex = null;
+  }
+
+  function showTip(idx) {
+    if (!RTG.series || idx == null || idx < 0 || idx >= RTG.n) return;
+    state.rtIndex = idx;
+    var tip = $('#rtTip');
+    if (!tip) return;
+    var rows = RTG.series.map(function (s) {
+      return { name: s.name, color: s.color, v: s.values[idx], on: focusOn(s.name) };
+    }).sort(function (a, b) { return b.v - a.v; });
+    var head = RTG.labels[idx] + (RTG.ranges[idx] ? ' · ' + RTG.ranges[idx].join('~') : '');
+    tip.innerHTML = '<div class="tt-h">' + esc(head) + '</div>' + rows.map(function (r) {
+      return '<div class="tt-row' + (r.on ? ' sel' : '') + '"><i style="background:' + r.color + '"></i>' + esc(r.name.replace(/담당$/, '')) +
+        '<b>' + metricValueText(RTG.metric, r.v) + '</b></div>';
+    }).join('');
+
+    var g = $('#rtHover');
+    if (g) {
+      var x = RTG.xs[idx];
+      var inner = '<line x1="' + x.toFixed(1) + '" y1="' + RTG.padT + '" x2="' + x.toFixed(1) + '" y2="' + (RTG.H - RTG.padB) + '" stroke="rgba(32,36,27,.24)" stroke-width="1" stroke-dasharray="3 3"/>';
+      RTG.series.forEach(function (s) {
+        if (!focusOn(s.name)) return;
+        inner += '<circle cx="' + x.toFixed(1) + '" cy="' + RTG.ys(s.values[idx]).toFixed(1) + '" r="3.2" fill="#fff" stroke="' + s.color + '" stroke-width="2"/>';
+      });
+      g.innerHTML = inner;
+    }
+
+    tip.classList.add('show');
+    tip.classList.toggle('stacked', RTG.W < 520);
+    if (RTG.W < 520) {
+      tip.style.left = '';
+      tip.style.top = '';
+      return;
+    }
+    var tw = tip.offsetWidth || 150, th = tip.offsetHeight || 120;
+    var left = Math.max(4, Math.min(RTG.W - tw - 4, x - tw / 2));
+    var top = 4;
+    if (RTG.H > 0 && th + 8 > RTG.H * 0.62) top = 4;
+    tip.style.left = left.toFixed(0) + 'px';
+    tip.style.top = top.toFixed(0) + 'px';
+  }
+
+  function indexFromEvent(e) {
+    if (!RTG.series || !RTG.xs.length) return null;
+    var rect = $('#rtChart').getBoundingClientRect();
+    var x = e.clientX - rect.left;
+    var best = null, dist = 1e9;
+    RTG.xs.forEach(function (px, i) {
+      var d = Math.abs(px - x);
+      if (d < dist) { dist = d; best = i; }
+    });
+    return best;
+  }
+
+  /* ---------------- tabs & filters ---------------- */
+  function setTab(tab) {
+    state.tab = tab;
+    $('#view-watch').classList.toggle('hidden', tab !== 'watch');
+    $('#view-all').classList.toggle('hidden', tab !== 'all');
+    $$('.tab').forEach(function (b) {
+      var on = b.dataset.tab === tab;
+      b.classList.toggle('is-active', on);
+      b.setAttribute('aria-selected', on ? 'true' : 'false');
+    });
+    if (tab === 'watch') renderRegionTrend();
+  }
+
+  function buildFilters() {
+    var names = regionNames();
+    $('#hqFilter').innerHTML = '<option value="all">전체 담당</option>' + names.map(function (n) {
+      return '<option value="' + esc(n) + '">' + esc(n) + '</option>';
+    }).join('');
+    $('#hqFilter').value = state.hq;
+
+    $('#managerFilter').innerHTML = '<option value="all">전체 담당자</option>' + managerNames().map(function (m) {
+      return '<option value="' + esc(m) + '">' + esc(m) + '</option>';
+    }).join('');
+    $('#managerFilter').value = state.manager;
+
+    var sorts = [
+      ['followers', '팔로워 많은 순'],
+      ['delta', PINFO[state.period].deltaSort + ' 많은 순'],
+      ['views', PINFO[state.period].shortName + ' 조회수 높은 순'],
+      ['upload', '업로드 이행률 순'],
+      ['click', '링크 클릭률 순'],
+      ['saves', PINFO[state.period].shortName + ' 저장 많은 순'],
+      ['days', '미업로드 오래된 순'],
+      ['name', '지점명 가나다순']
+    ];
+    $('#sortSelect').innerHTML = sorts.map(function (s) {
+      return '<option value="' + s[0] + '">' + s[1] + '</option>';
+    }).join('');
+    $('#sortSelect').value = state.sort;
+  }
+
+  function syncControls() {
+    $('#hqFilter').value = state.hq;
+    $('#managerFilter').value = state.manager;
+    $('#sortSelect').value = state.sort;
+    $$('#statusChips button').forEach(function (b) {
+      b.classList.toggle('on', b.dataset.status === state.status);
+    });
+    $('#search').value = state.q;
+  }
+
+  function refreshAll() {
+    renderKpis();
+    renderHQChart();
+    renderTop();
+    renderAlerts();
+    renderTable();
+    renderRegionTrend();
+  }
+
+  function setPeriod(p) {
+    if (!PINFO[p]) return;
+    state.period = p;
+    applyPeriod();
+    buildFilters();
+    syncControls();
+    refreshAll();
+    if ($('#drawer').classList.contains('open')) renderDrawerBody();
+  }
+
+  function jumpTo(opts) {
+    if (opts.status !== undefined) state.status = opts.status;
+    if (opts.sort !== undefined) { state.sort = opts.sort; state.dir = SORT_DEFAULT[opts.sort] || -1; }
+    state.page = 1;
+    syncControls();
+    setTab('all');
+    renderTable();
+    scrollToTableView();
+  }
+
+  function scrollToTableView() {
+    var card = $('#view-all .card');
+    if (!card) return;
+    var head = $('.shell-head').getBoundingClientRect().height;
+    var y = card.getBoundingClientRect().top + window.pageYOffset - head - 10;
+    window.scrollTo({ top: Math.max(0, y), behavior: 'smooth' });
+  }
+
+  /* ---------------- boot ---------------- */
+  function trendLabels(asOf) {
+    var parts = String(asOf).split('-').map(Number);
+    if (parts.length !== 3 || !parts[0]) return;
+    var out = [], i;
+    for (i = 6; i >= 0; i--) {
+      var d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2] - i));
+      out.push(WEEKDAY[d.getUTCDay()]);
+    }
+    return out;
+  }
+
+  function normalizeSource(raw) {
+    if (Array.isArray(raw)) return raw;
+    if (raw && Array.isArray(raw.channels)) return raw.channels;
+    return null;
+  }
+
+  function boot() {
+    /* 1) 앞서 올린 CSV가 브라우저에 남아 있으면 그 값으로 시작 (새로고침해도 유지) */
+    var saved = storeLoad();
+    if (saved) {
+      var recs = recordsFromStored(saved.records);
+      if (recs.length && applyCsvRecords(recs, saved)) return;
+    }
+
+    /* 2) data.json · 내장 샘플 */
+    var raw = null, meta = null;
+
+    if (Array.isArray(window.DASHBOARD_DATA)) {
+      raw = window.DASHBOARD_DATA;
+      meta = { source: 'json', asOf: '2026-12-15' };
+    }
+
+    var proceed = function () {
+      if (!raw) {
+        var built = DC.build({ seed: 20261215 });
+        raw = built.channels;
+        meta = { source: 'sample', asOf: built.asOf };
+      }
+      showChannels(normalizeSource(raw) || [], {
+        source: meta.source,
+        asOf: (meta.asOf || DC.AS_OF)
+      });
+    };
+
+    if (raw) { proceed(); return; }
+
+    if (location.protocol === 'file:') { proceed(); return; }
+
+    var done = false;
+    var finish = function (data) {
+      if (done) return;
+      done = true;
+      if (data) {
+        var arr = normalizeSource(data);
+        if (arr && arr.length) {
+          raw = data;
+          meta = { source: 'json', asOf: (data && data.asOf) || '2026-12-15' };
+        }
+      }
+      proceed();
+    };
+
+    try {
+      fetch('./data.json', { cache: 'no-store' })
+        .then(function (res) { return res.ok ? res.json() : null; })
+        .then(finish)
+        .catch(function () { finish(null); });
+      setTimeout(function () { finish(null); }, 2500);
+    } catch (e) {
+      finish(null);
+    }
+  }
+
+  /* ---------------- events ---------------- */
+  function initEvents() {
+    $$('.tab').forEach(function (b) {
+      b.addEventListener('click', function () { setTab(b.dataset.tab); });
+    });
+
+    var ps = $('#periodSwitch');
+    if (ps) {
+      ps.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-period]');
+        if (!b) return;
+        setPeriod(b.dataset.period);
+      });
+    }
+
+    $('#kpiRow').addEventListener('click', function (e) {
+      var card = e.target.closest('.kpi');
+      if (!card) return;
+      var jump = card.dataset.jump;
+      if (jump === 'alert') jumpTo({ status: 'alert' });
+      else if (jump === 'delta') jumpTo({ sort: 'delta' });
+      else if (jump === 'views') jumpTo({ sort: 'views' });
+      else if (jump === 'upload') jumpTo({ sort: 'upload' });
+    });
+    $('#kpiRow').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var card = e.target.closest('.kpi');
+      if (!card) return;
+      e.preventDefault();
+      card.click();
+    });
+
+    $('#hqSeg').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-metric]');
+      if (!b) return;
+      state.metric = b.dataset.metric;
+      $$('#hqSeg button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      renderHQChart();
+    });
+
+    /* 담당별 추이 그래프 */
+    var rtSeg = $('#rtSeg');
+    if (rtSeg) {
+      rtSeg.addEventListener('click', function (e) {
+        var b = e.target.closest('[data-rt]');
+        if (!b) return;
+        state.rtMetric = b.dataset.rt;
+        $$('#rtSeg button').forEach(function (x) { x.classList.toggle('on', x === b); x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+        renderRegionTrend();
+      });
+    }
+    var rtLegend = $('#rtLegend');
+    if (rtLegend) {
+      rtLegend.addEventListener('click', function (e) {
+        if (e.target.closest('#rtAll')) {
+          state.rtFocus = [];
+          renderRegionTrend();
+          return;
+        }
+        var b = e.target.closest('[data-region]');
+        if (!b) return;
+        var name = b.dataset.region;
+        var arr = state.rtFocus.slice();
+        var ix = arr.indexOf(name);
+        if (ix >= 0) arr.splice(ix, 1); else arr.push(name);
+        state.rtFocus = arr;
+        renderRegionTrend();
+      });
+    }
+    var rtChart = $('#rtChart');
+    if (rtChart) {
+      rtChart.addEventListener('pointermove', function (e) {
+        if (e.pointerType === 'touch') return;
+        if (!RTG.series) return;
+        var idx = indexFromEvent(e);
+        if (idx == null) return;
+        if (idx === state.rtIndex && $('#rtTip').classList.contains('show')) return;
+        showTip(idx);
+      });
+      rtChart.addEventListener('pointerleave', function (e) {
+        if (e.pointerType === 'touch') return;
+        hideTip();
+      });
+      rtChart.addEventListener('pointerdown', function (e) {
+        if (!RTG.series) return;
+        var idx = indexFromEvent(e);
+        if (idx == null) return;
+        if (e.pointerType === 'mouse') { showTip(idx); return; }
+        if (state.rtIndex === idx) hideTip(); else showTip(idx);
+      });
+    }
+
+    $('#alertSeeAll').addEventListener('click', function () { jumpTo({ status: 'alert' }); });
+    $('#alertList').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-id]');
+      if (row) openDrawer(row.dataset.id);
+    });
+    $('#topList').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-id]');
+      if (row) openDrawer(row.dataset.id);
+    });
+
+    var searchTimer = null;
+    $('#search').addEventListener('input', function (e) {
+      clearTimeout(searchTimer);
+      var v = e.target.value;
+      searchTimer = setTimeout(function () {
+        state.q = v;
+        state.page = 1;
+        renderTable();
+      }, 130);
+    });
+
+    $('#hqFilter').addEventListener('change', function (e) {
+      state.hq = e.target.value;
+      state.page = 1;
+      renderTable();
+    });
+
+    $('#managerFilter').addEventListener('change', function (e) {
+      state.manager = e.target.value;
+      state.page = 1;
+      renderTable();
+    });
+
+    $('#statusChips').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-status]');
+      if (!b) return;
+      state.status = b.dataset.status;
+      state.page = 1;
+      $$('#statusChips button').forEach(function (x) { x.classList.toggle('on', x === b); });
+      renderTable();
+    });
+
+    $('#sortSelect').addEventListener('change', function (e) {
+      state.sort = e.target.value;
+      state.dir = SORT_DEFAULT[state.sort] || -1;
+      state.page = 1;
+      renderTable();
+    });
+
+    $('#thead').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-sort]');
+      if (!b) return;
+      var key = b.dataset.sort;
+      if (state.sort === key) state.dir = -state.dir;
+      else { state.sort = key; state.dir = SORT_DEFAULT[key] || -1; }
+      state.page = 1;
+      $('#sortSelect').value = state.sort;
+      renderTable();
+    });
+
+    $('#tbody').addEventListener('click', function (e) {
+      var row = e.target.closest('[data-id]');
+      if (row) openDrawer(row.dataset.id);
+    });
+    $('#tbody').addEventListener('keydown', function (e) {
+      if (e.key !== 'Enter' && e.key !== ' ') return;
+      var row = e.target.closest('[data-id]');
+      if (!row) return;
+      e.preventDefault();
+      openDrawer(row.dataset.id);
+    });
+
+    $('#pager').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-page]');
+      if (!b || b.disabled) return;
+      state.page = +b.dataset.page;
+      renderTable();
+      $('#view-all .card').scrollIntoView({ block: 'start', behavior: 'smooth' });
+    });
+
+    $('#csvBtn').addEventListener('click', downloadCsv);
+
+    /* CSV 업로드 · 양식 다운로드 · 샘플 초기화 */
+    var fileInput = $('#csvFile');
+    var upBtn = $('#uploadBtn');
+    if (upBtn && fileInput) {
+      upBtn.addEventListener('click', function () {
+        fileInput.value = '';
+        fileInput.click();
+      });
+      fileInput.addEventListener('change', function (e) {
+        var f = e.target.files && e.target.files[0];
+        if (f) handleCsvFile(f);
+      });
+    }
+    var tplBtn = $('#templateBtn');
+    if (tplBtn) tplBtn.addEventListener('click', downloadTemplate);
+    var rsetBtn = $('#resetBtn');
+    if (rsetBtn) rsetBtn.addEventListener('click', resetToSample);
+
+    $('#backdrop').addEventListener('click', closeDrawer);
+    $('#drawer').addEventListener('click', function (e) {
+      if (e.target.closest('[data-close]')) { closeDrawer(); return; }
+      var pb = e.target.closest('.dw-period [data-period]');
+      if (pb) { setPeriod(pb.dataset.period, { drawer: true }); return; }
+      if (e.target.closest('#copyBtn')) {
+        var c = byId(currentId);
+        if (c) copyText(summaryText(c));
+      }
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && $('#drawer').classList.contains('open')) closeDrawer();
+    });
+
+    var rzTimer = null;
+    window.addEventListener('resize', function () {
+      clearTimeout(rzTimer);
+      rzTimer = setTimeout(function () {
+        if (state.tab === 'watch') renderRegionTrend();
+      }, 160);
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', function () { initEvents(); boot(); });
+  } else {
+    initEvents();
+    boot();
+  }
+})();
+</script>
+</body>
+</html>

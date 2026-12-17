@@ -802,19 +802,19 @@ var BUS = {
 
 var RAIL = { minutes: 39, stops: 4 };
 
-/* ================= live arrivals (2026-12-18 06:15 KST) ================= */
+/* ================= live arrivals (2026-12-18 06:20 KST) ================= */
 var LIVE = {
-  at: '12/18 06:15', iso: '2026-12-18T06:15',
+  at: '12/18 06:20', iso: '2026-12-18T06:20',
   bus: {
     stop: '청라국제도시역푸르지오시티', dir: '청라국제도시역 방면',
-    status: 'TAGO 응답 지연',
+    status: 'TAGO 실시간',
     rows: [
-      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: null, stops: null, next: '' },
-      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: null, stops: null, next: '' },
-      { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: null, stops: null, next: '' }
+      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: 15, stops: 12, next: '' },
+      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: 3, stops: 2, next: '다음 약 24분' },
+      { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: 15, stops: 10, next: '' }
     ]
   },
-  rail: { at: '06:14', station: '청라국제도시역', line: '서울행 · 검암방면', status: '일반 청라국제도시 도착 (다음 전역 출발)' }
+  rail: { at: '06:17', station: '청라국제도시역', line: '서울행 · 검암방면', status: '일반 전역 출발' }
 };
 
 /* ================= weather icons ================= */

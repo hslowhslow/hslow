@@ -774,18 +774,18 @@ var Store = (function(){
   };
 })();
 
-/* ================= verified static data (2026-12-18 06:00 KST) ================= */
+/* ================= verified static data (2026-12-21 06:00 KST) ================= */
 var WEATHER = {
-  observed: '12/18 06:00',
-  now: { sky: '대체로 맑음', temp: 1, feels: -5, humidity: 65, windDir: '북서', wind: 15 },
-  commute: { label: '12/18 (금)', window: '07:00~09:00', temp: -1, tempMax: 0, sky: '구름 조금', pop: 0, popMin: 0, popMax: 0, wind: '14~15 km/h', low: -3, high: 5, sunrise: '07:42', sunset: '17:16' },
-  air: { station: '강서구 측정소', at: '05:00', pm10: 51, pm25: 42 },
+  observed: '12/21 06:00',
+  now: { sky: '맑음', temp: -5, feels: -7, humidity: 65, windDir: '남동', wind: 5 },
+  commute: { label: '12/21 (월)', window: '07:00~09:00', temp: -5, tempMax: -4, sky: '구름 조금', pop: 0, popMin: 0, popMax: 0, wind: '4~5 km/h', low: -5, high: 4, sunrise: '07:43', sunset: '17:17' },
+  air: { station: '강서구 측정소', at: '05:00', pm10: 34, pm25: 26 },
   weekly: [
-    { label: '12/18', day: '금', sky: '대체로 흐림', low: -3, high: 5, pop: 0 },
-    { label: '12/19', day: '토', sky: '대체로 흐림', low: -6, high: 1, pop: 0 },
-    { label: '12/20', day: '일', sky: '대체로 흐림', low: -6, high: 3, pop: 0 },
-    { label: '12/21', day: '월', sky: '구름 조금', low: -5, high: 4, pop: 0 },
-    { label: '12/22', day: '화', sky: '대체로 흐림', low: 0, high: 6, pop: 0 }
+    { label: '12/21', day: '월', sky: '눈발', low: -5, high: 4, pop: 50 },
+    { label: '12/22', day: '화', sky: '대체로 흐림', low: -1, high: 6, pop: 0 },
+    { label: '12/23', day: '수', sky: '흐림', low: 1, high: 8, pop: 34 },
+    { label: '12/24', day: '목', sky: '대체로 흐림', low: 0, high: 5, pop: 27 },
+    { label: '12/25', day: '금', sky: '눈발', low: -7, high: 3, pop: 51 }
   ]
 };
 
@@ -802,19 +802,19 @@ var BUS = {
 
 var RAIL = { minutes: 39, stops: 4 };
 
-/* ================= live arrivals (2026-12-18 06:25 KST) ================= */
+/* ================= live arrivals (2026-12-21 06:05 KST) ================= */
 var LIVE = {
-  at: '12/18 06:25', iso: '2026-12-18T06:25',
+  at: '12/21 06:05', iso: '2026-12-21T06:05',
   bus: {
     stop: '청라국제도시역푸르지오시티', dir: '청라국제도시역 방면',
-    status: 'TAGO 응답 지연',
+    status: 'TAGO 실시간',
     rows: [
-      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: null, stops: null, next: '' },
-      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: null, stops: null, next: '' },
+      { no: '44', name: '44번', kind: '지선', color: '#4560d8', eta: 6, stops: 5, next: '다음 약 15분' },
+      { no: '8801', name: '8801번', kind: '광역', color: '#1f8a5c', eta: 17, stops: 14, next: '' },
       { no: '85', name: '인천e음85번', kind: '지선', color: '#0f8a7c', eta: null, stops: null, next: '' }
     ]
   },
-  rail: { at: '06:25', station: '청라국제도시역', line: '서울행 · 검암방면', status: '실시간 위치 지연' }
+  rail: { at: '06:05', station: '청라국제도시역', line: '서울행 · 검암방면', status: '실시간 위치 지연' }
 };
 
 /* ================= weather icons ================= */
@@ -1157,7 +1157,7 @@ function renderCommute(){
       + '<div class="pop' + (d.pop === 0 ? ' zero' : '') + '">' + d.pop + '%</div>'
       + '</div>';
   }).join('');
-  $('#weeklyNote').innerHTML = '주말까지 비 소식 없이 흐린 날씨가 이어지고, 토·일 아침엔 <b>-6°C</b>까지 내려가요. 따뜻하게 입고 다니세요.';
+  $('#weeklyNote').innerHTML = '오늘 출근길엔 맑고 <b>-5°C</b>(체감 -7°C)로 춥고, 오후 4시쯤 눈발 가능성이 있어요. 금요일(12/25)엔 다시 영하 7°C 한파와 눈발 예보예요.';
 
   /* commute header pill */
   var nowForPill = new Date();
